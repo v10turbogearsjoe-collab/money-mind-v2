@@ -148,15 +148,26 @@ function loadSystemData() {
 }
 
 function updateBusinessTemplateButtons() {
+    // Toggle only the active-state classes. Never assign className:
+    // that wiped the buttons' base layout classes, and the sliding
+    // indicator (assets/motion.js) keys off .bg-pine-700 — if the
+    // indicator is not moved in the same beat, the new active button
+    // is white text on light glass (invisible) and the old one is
+    // dark text on the pine pill.
     ['trading', 'service', 'manufacturing'].forEach(type => {
         const btn = document.getElementById(`btn-tpl-${type}`);
         if (!btn) return;
-        if (type === businessType) {
-            btn.className = 'bg-pine-700 text-white shadow-sm';
-        } else {
-            btn.className = '';
-        }
+        const active = type === businessType;
+        btn.classList.toggle('bg-pine-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    // Slide the segmented indicator to the (possibly new) active
+    // segment now that the active class has actually changed.
+    if (typeof window !== 'undefined' && typeof window.mmMoveSegIndicator === 'function') {
+        requestAnimationFrame(window.mmMoveSegIndicator);
+    }
 }
 
 function applyCompanyInfoToUI() {
@@ -1337,11 +1348,14 @@ function subscribeCloud() {
 // Sheet. All views are read-only; no other tab exists in this file.
 function showVisitorView(view) {
     const views = { dashboard: 'view-dashboard', income: 'view-income', balance: 'view-balance' };
-    const active = 'px-4 py-2 rounded-xl text-sm font-extrabold bg-pine-800 text-white shadow-sm';
-    const inactive = 'px-4 py-2 rounded-xl text-sm font-extrabold bg-white text-pine-800 border border-stone-200 shadow-sm';
     Object.keys(views).forEach(key => {
         document.getElementById(views[key]).classList.toggle('hidden', key !== view);
-        document.getElementById('visitor-tab-' + key).className = key === view ? active : inactive;
+        // Toggle only .mm-active (the sliding indicator in motion.js
+        // keys off it); assigning className wiped base classes and
+        // fought with motion.js doing the same in reverse.
+        const btn = document.getElementById('visitor-tab-' + key);
+        btn.classList.toggle('mm-active', key === view);
+        btn.setAttribute('aria-pressed', key === view ? 'true' : 'false');
     });
 }
 

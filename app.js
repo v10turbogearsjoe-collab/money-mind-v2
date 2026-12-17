@@ -162,7 +162,7 @@ function showToast(message, type = 'success', action = null) {
 }
 
 // Utility: Custom Confirmation Modal
-function showConfirmModal(title, message, onConfirm) {
+function showConfirmModal(title, message, onConfirm, onCancel) {
     const modal = document.getElementById('confirm-modal');
     document.getElementById('modal-title').textContent = title;
     document.getElementById('modal-message').textContent = message;
@@ -180,7 +180,7 @@ function showConfirmModal(title, message, onConfirm) {
         cancelBtn.onclick = null;
     };
 
-    cancelBtn.onclick = cleanup;
+    cancelBtn.onclick = () => { cleanup(); if (onCancel) onCancel(); };
     confirmBtn.onclick = () => {
         cleanup();
         onConfirm();
@@ -240,15 +240,26 @@ function saveSystemData() {
 // BUSINESS MODEL SWITCHER
 // =====================================================================
 function updateBusinessTemplateButtons() {
+    // Toggle only the active-state classes. Never assign className:
+    // that wiped the buttons' base layout classes, and the sliding
+    // indicator (assets/motion.js) keys off .bg-pine-700 — if the
+    // indicator is not moved in the same beat, the new active button
+    // is white text on light glass (invisible) and the old one is
+    // dark text on the pine pill.
     ['trading', 'service', 'manufacturing'].forEach(type => {
         const btn = document.getElementById(`btn-tpl-${type}`);
         if (!btn) return;
-        if (type === businessType) {
-            btn.className = 'bg-pine-700 text-white shadow-sm';
-        } else {
-            btn.className = '';
-        }
+        const active = type === businessType;
+        btn.classList.toggle('bg-pine-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    // Slide the segmented indicator to the (possibly new) active
+    // segment now that the active class has actually changed.
+    if (typeof window !== 'undefined' && typeof window.mmMoveSegIndicator === 'function') {
+        requestAnimationFrame(window.mmMoveSegIndicator);
+    }
 }
 
 // Books coming back from the cloud may have arrays stored as
@@ -301,7 +312,16 @@ function promptSwitchBusinessTemplate(newType) {
             applyCompanyInfoToUI();
             initJournalFormLines();
             refreshAllViews();
+            // QR visitors must see the new type's books live, without
+            // regenerating the QR. Mirror explicitly here instead of
+            // relying only on the debounced cloud push succeeding.
+            if (typeof window.mmMirrorShared === 'function') window.mmMirrorShared();
             showToast(`Switched to ${tpl.label} (${isFormatName})!`, 'success');
+        },
+        () => {
+            // Cancelled: nothing changed — resync buttons + indicator
+            // to the type still in use.
+            updateBusinessTemplateButtons();
         }
     );
 }

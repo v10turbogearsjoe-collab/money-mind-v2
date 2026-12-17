@@ -76,6 +76,12 @@
     stretchPill(ind, 'seg', 'x', active.offsetLeft);
     ind.style.opacity = '1';
   }
+  /* app.js calls this after the active segment class actually
+     changes (confirm/cancel of a type switch). Moving it on click
+     was wrong: the confirm modal had not run yet, so the pill
+     stretched under the old segment and never followed the new
+     active button after confirmation. */
+  window.mmMoveSegIndicator = moveSegIndicator;
 
   /* ---------- Topbar relocation + glass action sheet ---------- */
   function relocateControls() {
@@ -94,9 +100,6 @@
       seg.removeAttribute('title');
       seg.setAttribute('title', 'Switch business model & income statement format');
       actions.appendChild(seg);
-      seg.querySelectorAll('button').forEach(function (b) {
-        b.addEventListener('click', function () { setTimeout(moveSegIndicator, 60); });
-      });
     }
     document.querySelectorAll('header button[onclick]').forEach(function (btn) {
       var oc = btn.getAttribute('onclick') || '';
@@ -399,14 +402,12 @@
           }
         }
         if (vidx !== -1) prevVisIdx = vidx;
-        ['dashboard', 'income', 'balance'].forEach(function (k) {
-          var b = document.getElementById('visitor-tab-' + k);
-          if (b) b.className = k === view ? 'mm-active' : '';
-        });
+        /* showVisitorView (dashboard.js) owns the .mm-active class;
+           only move the indicator here. */
         requestAnimationFrame(moveVisitorIndicator);
       };
       var first = document.getElementById('visitor-tab-dashboard');
-      if (first) first.className = 'mm-active';
+      if (first) first.classList.add('mm-active');
       moveVisitorIndicator();
     }
     if (typeof Chart !== 'undefined') {

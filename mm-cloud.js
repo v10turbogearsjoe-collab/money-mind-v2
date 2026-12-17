@@ -36,9 +36,19 @@
   // QR visitors only ever see the current type's books, never the others.
   const mirror = () => {
     if (!(token && Date.now() < tokenExp)) return Promise.resolve();
+    if (!auth || !auth.currentUser) return Promise.resolve();
     const { books, ...shared } = payload();
-    return db.ref('shared/' + token).set({ ...shared, owner: auth.currentUser.uid, expiresAt: tokenExp }).catch(() => {});
+    // JSON round-trip strips undefined values, which Firebase
+    // rejects — a single undefined field (e.g. in a restored
+    // per-type book) must not silently stop QR visitors updating.
+    // `books` (other types) is excluded: visitors only ever see
+    // the current type's books.
+    const clean = JSON.parse(JSON.stringify(shared));
+    return db.ref('shared/' + token).set({ ...clean, owner: auth.currentUser.uid, expiresAt: tokenExp }).catch(() => {});
   };
+  // app.js calls this directly on a company-type switch so active
+  // QR visitors follow to the new type without a fresh QR.
+  window.mmMirrorShared = mirror;
   if (typeof encodeQrSnapshot === 'function') window.encodeQrSnapshot = async () => {
     if (!token || Date.now() >= tokenExp) token = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => (b % 36).toString(36)).join('');
     tokenExp = qrExpiresAt;
@@ -261,9 +271,13 @@
     if (!ref || isDash) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
-      ref.set({ businessType, companyInfo, accounts, entries,
+      // Mirror to QR visitors independently of the main push: if
+      // ref.set fails (offline, a rejected field), visitors must
+      // still follow edits and company-type switches.
+      mirror();
+      ref.set(JSON.parse(JSON.stringify({ businessType, companyInfo, accounts, entries,
         books: (typeof booksByType !== 'undefined' ? booksByType : {}),
-        updatedAt: Date.now(), by: me })
+        updatedAt: Date.now(), by: me })))
         .then(mirror).catch(e => showToast('Cloud save failed: ' + e.message, 'error'));
     }, 400);
   };
