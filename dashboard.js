@@ -425,7 +425,7 @@ function renderDashboard(state = computeAccountingState()) {
     const kpiSpans = ['kpi-wide', '', 'kpi-hero', '', '', '', 'kpi-wide', 'kpi-wide'];
     document.getElementById('kpi-grid').innerHTML = kpis.map((kpi, i) => `
         <div class="mm-kpi ${kpiSpans[i] || ''} ${String(kpi.value).trim().startsWith('-') ? 'is-negative' : ''}" style="--kpi-accent:${kpi.accent};--d:${i}">
-            <div class="mm-kpi-label"><span class="mm-kpi-folio">№ ${String(i+1).padStart(2,'0')}</span><span>${kpi.title}</span></div>
+            <div class="mm-kpi-label"><span>${kpi.title}</span></div>
             <div class="mm-kpi-value">${kpi.value}</div>
             <p class="mm-kpi-sub">${kpi.sub}</p>
         </div>
