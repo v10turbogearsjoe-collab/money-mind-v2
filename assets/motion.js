@@ -40,7 +40,7 @@
     if (!tabs || !ind) return;
     var active = tabs.querySelector('.tab-btn.active');
     if (!active) { ind.style.opacity = '0'; return; }
-    if (window.innerWidth < 861) {
+    if (window.innerWidth < 701) {
       ind.style.width = active.offsetWidth + 'px';
       stretchPill(ind, 'nav', 'x', active.offsetLeft);
     } else {
@@ -49,7 +49,7 @@
       stretchPill(ind, 'nav', 'y', active.offsetTop);
     }
     ind.style.opacity = '1';
-    if (window.innerWidth < 861) {
+    if (window.innerWidth < 701) {
       active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduced ? 'auto' : 'smooth' });
     }
   }
@@ -84,7 +84,7 @@
     if (!actions) return;
     var badge = document.getElementById('global-balance-badge');
     if (badge) {
-      var home = window.innerWidth < 861 ? actions : sideFoot;
+      var home = window.innerWidth < 701 ? actions : sideFoot;
       if (home && badge.parentElement !== home) home.appendChild(badge);
     }
     var tpl = document.getElementById('btn-tpl-trading');
@@ -148,7 +148,7 @@
     var menu = document.getElementById('mm-glass-menu');
     var more = document.getElementById('mm-more-btn');
     if (!menu || !more) return;
-    var mobile = window.innerWidth < 861;
+    var mobile = window.innerWidth < 701;
     more.style.display = mobile ? '' : 'none';
     if (!mobile) menu.classList.remove('open');
     ['csv', 'print'].forEach(function (k) {

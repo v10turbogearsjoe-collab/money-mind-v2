@@ -434,7 +434,7 @@ footer{border-top:1px solid var(--line)}
   .mm-acc-grid{grid-template-columns:repeat(2,1fr)}
   #ledger-meta-cards{grid-template-columns:repeat(3,1fr)}
 }
-@media(max-width:860px){
+@media(max-width:700px){
   .mm-shell{grid-template-columns:1fr}
   .mm-sidebar{position:static;height:auto;overflow:visible;border-right:0}
   .mm-sidebar header>div{padding:18px 18px 2px!important}
@@ -557,7 +557,7 @@ footer{border-top:1px solid var(--line)}
 .mm-close-x:hover i,.mm-close-x:focus-visible i{transform:rotate(90deg)}
 
 /* Bending dock: pressed item warps toward the tap */
-@media(max-width:860px){
+@media(max-width:700px){
   .tab-btn{transition:transform .22s var(--ease-spring),color .18s}
   .tab-btn:active{transform:scale(1.07,.9)}
 }
@@ -630,7 +630,7 @@ footer{border-top:1px solid var(--line)}
 .tab-btn.active .mm-nav-no{color:var(--brass)}
 .mm-view-folio{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7C5A1D}
 .mm-folio-no{font-family:'MM Serif',Georgia,serif;font-size:19px;font-weight:700;color:var(--brass);line-height:1}
-@media(max-width:860px){.mm-nav-no{display:none}.mm-view-folio{display:none}}
+@media(max-width:700px){.mm-nav-no{display:none}.mm-view-folio{display:none}}
 
 /* Stamped balance badge */
 .mm-stamp{
@@ -657,7 +657,7 @@ footer{border-top:1px solid var(--line)}
 #ratios-grid{gap:0;border-top:1.5px solid var(--ink)}
 .mm-ratio{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 14px;box-shadow:none}
 .mm-ratio:hover{transform:none;box-shadow:none;background:#FBF8F1}
-@media(max-width:860px){
+@media(max-width:700px){
   #ratios-grid{border-top:0}
   .mm-ratio{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 }
@@ -994,7 +994,7 @@ body.mm-legal,body:has(.mm-legal-brand){color:var(--ink)}
 .mm-panel :focus-visible,.mm-doc :focus-visible,.mm-auth-card :focus-visible{outline-color:var(--pine)}
 
 /* ---- Mobile: glass dock upgrade, scroll-under refraction ---- */
-@media(max-width:860px){
+@media(max-width:700px){
   .mm-shell{padding:10px;gap:10px}
   .mm-sidebar{position:static;height:auto;border-radius:24px;margin:2px}
   #nav-tabs{
@@ -1090,7 +1090,7 @@ button{white-space:normal}
 .mm-ratio-value{margin-top:2px}
 .mm-ratio>div:last-child{margin-top:auto!important}
 
-@media(min-width:861px){
+@media(min-width:701px){
   /* Desktop shell everywhere above phone width */
   .mm-shell{grid-template-columns:232px minmax(0,1fr)}
   main{padding:24px 26px 44px}
