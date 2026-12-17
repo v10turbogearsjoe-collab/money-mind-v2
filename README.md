@@ -74,3 +74,11 @@ traps grant nothing). No fake keys are planted in the repo/page source (secret s
 **Publishing `database.rules.json` in the Firebase console is still required** for any of this
 to take effect (user signs in; Muse publishes with him). Until then the client code is inert:
 seeding/trap writes simply fail silently and normal use is unaffected.
+
+## Pre-deploy security checklist
+
+Before every deploy, verify:
+
+1. **Every library is real.** No package-manager installs in this project; libraries are self-hosted copies of well-known projects (Chart.js, Tailwind, QRCode, Firebase SDK). Never add a library an AI suggested without confirming it exists and is reputable — hallucinated package names get registered by attackers ("slopsquatting").
+2. **Data isolation stays locked.** Firebase Realtime Database rules are the row-level security: verified users only, private books per account, invite-only company workspace, expiring read-only QR shares. Never open rules to silence an error. The only key in the frontend is the public Firebase project ID, HTTP-referrer restricted; no secret keys in client code.
+3. **Least privilege for agents.** AI/agent access is scoped to this project only, pushes require owner approval, and console changes happen only with the owner signed in. Review AI-generated auth, permissions, and money-handling code before it ships.
