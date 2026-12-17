@@ -57,7 +57,7 @@
   function syncTitle(tab) {
     var t = document.getElementById('mm-view-title');
     var s = document.getElementById('mm-view-sub');
-    if (t && TITLES[tab]) { t.textContent = TITLES[tab][0]; s.textContent = TITLES[tab][1]; var f = document.getElementById('mm-view-folio'); var order = ['dashboard','journal','ledger','trial','income','balance','accounts']; if (f) f.textContent = 'Folio ' + String(order.indexOf(tab) + 1).padStart(2, '0'); }
+    if (t && TITLES[tab]) { t.textContent = TITLES[tab][0]; s.textContent = TITLES[tab][1]; }
   }
 
   /* ---------- Segmented control indicator ---------- */
