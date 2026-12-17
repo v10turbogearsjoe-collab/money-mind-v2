@@ -133,7 +133,7 @@ function formatMoney(num) {
 }
 
 // Utility: Show Toast Notification
-function showToast(message, type = 'success') {
+function showToast(message, type = 'success', action = null) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     const bgClass = type === 'success' ? 'bg-pine-600' : (type === 'error' ? 'bg-rose-600' : 'bg-pine-800');
@@ -141,14 +141,24 @@ function showToast(message, type = 'success') {
 
     toast.className = `${bgClass} mm-toast-${type} text-white px-5 py-3.5 flex items-center gap-3 text-sm font-bold pointer-events-auto`;
     toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(message)}</span>`;
-    container.appendChild(toast);
-
-    setTimeout(() => {
+    let dismissed = false;
+    const dismiss = () => {
+        if (dismissed) return; dismissed = true;
         toast.style.transition = 'opacity .3s, transform .3s';
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(10px) scale(.96)';
         setTimeout(() => toast.remove(), 300);
-    }, type === 'error' ? 5200 : 3200);
+    };
+    if (action && action.label && typeof action.onClick === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mm-toast-undo';
+        btn.textContent = action.label;
+        btn.addEventListener('click', () => { dismiss(); action.onClick(); });
+        toast.appendChild(btn);
+    }
+    container.appendChild(toast);
+    setTimeout(dismiss, action ? 6500 : (type === 'error' ? 5200 : 3200));
 }
 
 // Utility: Custom Confirmation Modal
@@ -634,7 +644,7 @@ function renderLedgerView(state = computeAccountingState()) {
                 <div class="mm-tl-rail"><span class="mm-tl-dot ${mov.credit > 0 ? 'credit' : ''}"></span></div>
                 <div>
                     <div class="mm-tl-title">${esc(mov.description)}</div>
-                    <div class="mm-tl-sub">${mov.entryId} · ${mov.debit > 0 ? 'Debit ' + formatMoney(mov.debit) : 'Credit ' + formatMoney(mov.credit)}</div>
+                    <div class="mm-tl-sub">${esc(mov.entryId)} · ${mov.debit > 0 ? 'Debit ' + formatMoney(mov.debit) : 'Credit ' + formatMoney(mov.credit)}</div>
                 </div>
                 <div class="mm-tl-amount">${formatMoney(mov.runningBalance)}<small>Balance</small></div>
             </div>
@@ -645,7 +655,7 @@ function renderLedgerView(state = computeAccountingState()) {
                 <span class="lbl">Account Totals & Ending Balance</span>
                 <span>Dr&nbsp;${formatMoney(acc.totalDebit)}</span>
                 <span>Cr&nbsp;${formatMoney(acc.totalCredit)}</span>
-                <span>${formatMoney(acc.netBalance)} (${acc.normalBalance})</span>
+                <span>${formatMoney(acc.netBalance)} (${esc(acc.normalBalance)})</span>
             </div>`;
     }
 }
@@ -1121,7 +1131,7 @@ function renderDashboard(state = computeAccountingState()) {
     document.getElementById('ratios-grid').innerHTML = ratios.map((r, i) => `
         <div class="mm-ratio" style="--d:${i}">
             <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="eyebrow" style="color:#71807A">${r.title}</span>
+                <span class="eyebrow" style="color:#55655C">${r.title}</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.badge.cls}">${r.badge.text}</span>
             </div>
             <div class="mm-ratio-value">${r.value}</div>
@@ -1152,7 +1162,7 @@ function renderDashboard(state = computeAccountingState()) {
                     <div class="mm-tl-rail"><span class="mm-tl-dot"></span></div>
                     <div>
                         <div class="mm-tl-title">${esc(ent.description)}</div>
-                        <div class="mm-tl-sub">${ent.id} · ${accountsSummary}</div>
+                        <div class="mm-tl-sub">${esc(ent.id)} · ${accountsSummary}</div>
                     </div>
                     <div class="mm-tl-amount">${formatMoney(total)}<small>Posted</small></div>
                 </div>`;
@@ -1164,7 +1174,7 @@ function renderDashboard(state = computeAccountingState()) {
 
 function renderDashboardCharts(state) {
     Chart.defaults.font.family = 'Inter, sans-serif';
-    Chart.defaults.color = '#71807A';
+    Chart.defaults.color = '#55655C';
     const areaFill = (hex) => (context) => {
         const { ctx, chartArea } = context.chart;
         if (!chartArea) return hex + '22';
@@ -1628,12 +1638,12 @@ function renderJournalTable(state = computeAccountingState()) {
                     <div class="mm-entry-head">
                         ${chip(ent.date)}
                         <div>
-                            <div class="mm-entry-id">${ent.id}</div>
+                            <div class="mm-entry-id">${esc(ent.id)}</div>
                             <div class="mm-entry-desc">${esc(ent.description)}</div>
                         </div>
                         <div class="mm-entry-total">${formatMoney(total)}<small>Voucher total</small></div>
-                        <button onclick="confirmDeleteEntry('${ent.id}')" class="mm-entry-del no-print" title="Delete Entry" aria-label="Delete entry ${ent.id}">
-                            <i class="fa-solid fa-trash-can"></i>
+                        <button onclick="confirmDeleteEntry('${escCode(ent.id)}')" class="mm-entry-del mm-expand no-print" title="Delete Entry" aria-label="Delete entry ${esc(ent.id)}">
+                            <i class="fa-solid fa-trash-can"></i><span class="mm-expand-label">Delete</span>
                         </button>
                     </div>
                     <div class="mm-entry-lines">
@@ -1657,10 +1667,34 @@ function confirmDeleteEntry(entryId) {
         'Delete Journal Entry',
         `Are you sure you want to delete entry (${entryId})? General Ledger and Financial Statements will recalculate automatically.`,
         () => {
-            entries = entries.filter(e => e.id !== entryId);
-            saveSystemData();
-            refreshAllViews();
-            showToast(`Entry (${entryId}) deleted and balances updated.`, 'info');
+            const idx = entries.findIndex(e => e.id === entryId);
+            const snapshot = idx >= 0 ? JSON.parse(JSON.stringify(entries[idx])) : null;
+            const doDelete = () => {
+                entries = entries.filter(e => e.id !== entryId);
+                saveSystemData();
+                refreshAllViews();
+                showToast(`Entry (${entryId}) deleted and balances updated.`, 'info',
+                    snapshot ? { label: 'Undo', onClick: () => {
+                        entries.splice(Math.min(idx, entries.length), 0, snapshot);
+                        saveSystemData();
+                        refreshAllViews();
+                        showToast(`Entry (${entryId}) restored.`, 'success');
+                    } } : null);
+            };
+            const card = document.querySelector(`button[onclick="confirmDeleteEntry('${entryId}')"]`);
+            const cardEl = card ? card.closest('.mm-entry-card') : null;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (cardEl && !reducedMotion) {
+                cardEl.style.height = cardEl.offsetHeight + 'px';
+                requestAnimationFrame(() => {
+                    cardEl.classList.add('mm-deleting');
+                    cardEl.style.height = '0px';
+                    cardEl.style.marginBottom = '-14px';
+                });
+                setTimeout(doDelete, 380);
+            } else {
+                doDelete();
+            }
         }
     );
 }

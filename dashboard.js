@@ -511,7 +511,7 @@ function renderDashboard(state = computeAccountingState()) {
     document.getElementById('ratios-grid').innerHTML = ratios.map((r, i) => `
         <div class="mm-ratio" style="--d:${i}">
             <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="eyebrow" style="color:#71807A">${r.title}</span>
+                <span class="eyebrow" style="color:#55655C">${r.title}</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.badge.cls}">${r.badge.text}</span>
             </div>
             <div class="mm-ratio-value">${r.value}</div>
@@ -542,7 +542,7 @@ function renderDashboard(state = computeAccountingState()) {
                     <div class="mm-tl-rail"><span class="mm-tl-dot"></span></div>
                     <div>
                         <div class="mm-tl-title">${esc(ent.description)}</div>
-                        <div class="mm-tl-sub">${ent.id} · ${accountsSummary}</div>
+                        <div class="mm-tl-sub">${esc(ent.id)} · ${accountsSummary}</div>
                     </div>
                     <div class="mm-tl-amount">${formatMoney(total)}<small>Posted</small></div>
                 </div>`;
@@ -554,7 +554,7 @@ function renderDashboard(state = computeAccountingState()) {
 
 function renderDashboardCharts(state) {
     Chart.defaults.font.family = 'Inter, sans-serif';
-    Chart.defaults.color = '#71807A';
+    Chart.defaults.color = '#55655C';
     const areaFill = (hex) => (context) => {
         const { ctx, chartArea } = context.chart;
         if (!chartArea) return hex + '22';

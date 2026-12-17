@@ -18,6 +18,7 @@
     <script src="assets/firebase-auth-compat.js"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="assets/fontawesome.css">
+    <link rel="stylesheet" href="assets/serif.css">
     <link rel="stylesheet" href="assets/design.css">
 
     <script>
@@ -36,6 +37,7 @@
 
 </head>
 <body>
+    <a class="mm-skip no-print" href="#main-content">Skip to content</a>
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -53,7 +55,7 @@
                         <h3 class="text-base font-extrabold text-stone-800">Scan to View Dashboard</h3>
                     </div>
                 </div>
-                <button type="button" onclick="toggleQrModal(false)" class="w-8 h-8 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition flex items-center justify-center">
+                <button type="button" onclick="toggleQrModal(false)" aria-label="Close QR dialog" class="mm-close-x w-8 h-8 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -256,7 +258,7 @@
     </div>
 
     <!-- Main Content Container -->
-    <main class="print-full">
+    <main id="main-content" class="print-full" tabindex="-1">
 
         <!-- ===================================================================== -->
         <!-- TAB 1: DASHBOARD                                                      -->
@@ -295,7 +297,7 @@
                         </h3>
                         <p class="text-xs text-stone-500">Automated liquidity, solvency (leverage), and profitability ratios computed from live ledger balances</p>
                     </div>
-                    <span class="eyebrow self-start sm:self-auto" style="color:#71807A">Ratio Analysis</span>
+                    <span class="eyebrow self-start sm:self-auto" style="color:#55655C">Ratio Analysis</span>
                 </div>
                 <div id="ratios-grid" style="padding:4px 22px 22px">
                     <!-- Populated dynamically via JS -->
@@ -311,7 +313,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Revenue & Expenses Trend</h3>
                             <p class="text-xs text-stone-500">Cumulative revenue vs. cumulative expenses trajectory across dates</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Performance Trend</span>
+                        <span class="eyebrow" style="color:#55655C">Performance Trend</span>
                     </div>
                     <div class="mm-chart-box tall">
                         <canvas id="revExpTrendChart"></canvas>
@@ -325,7 +327,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Assets & Liabilities Trend</h3>
                             <p class="text-xs text-stone-500">Balance sheet growth trajectory of total assets vs. liabilities</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Position Trend</span>
+                        <span class="eyebrow" style="color:#55655C">Position Trend</span>
                     </div>
                     <div class="mm-chart-box">
                         <canvas id="assetsLiabTrendChart"></canvas>
@@ -339,7 +341,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Revenue, Expenses & Net Profit Summary</h3>
                             <p class="text-xs text-stone-500">Operating performance comparison derived from Income Statement balances</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Income Statement</span>
+                        <span class="eyebrow" style="color:#55655C">Income Statement</span>
                     </div>
                     <div class="mm-chart-box">
                         <canvas id="incomeChart"></canvas>
@@ -353,7 +355,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Financial Position Structure</h3>
                             <p class="text-xs text-stone-500">Assets, Liabilities & Equity distribution</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Balance Sheet</span>
+                        <span class="eyebrow" style="color:#55655C">Balance Sheet</span>
                     </div>
                     <div class="mm-chart-box">
                         <canvas id="balanceChart"></canvas>
@@ -591,7 +593,7 @@
                     <p id="is-report-subtitle">Separates Gross Profit (Sales − Cost of Goods Sold) from Operating Expenses to show core trading margin</p>
                     <div class="mt-4 flex items-center justify-center gap-3 flex-wrap">
                         <span id="is-mode-badge" class="px-3 py-1 rounded-full bg-pine-50 text-[11px] font-extrabold text-pine-800 border border-pine-200">Multi-Step Format</span>
-                        <span class="text-xs font-bold" style="color:#71807A">Net Income / (Loss)</span>
+                        <span class="text-xs font-bold" style="color:#55655C">Net Income / (Loss)</span>
                         <span id="is-header-net-profit" class="text-2xl font-extrabold tabular-nums" style="letter-spacing:-.03em">0.00</span>
                     </div>
                 </div>

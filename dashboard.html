@@ -15,6 +15,7 @@
     <script src="assets/firebase-database-compat.js"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="assets/fontawesome.css">
+    <link rel="stylesheet" href="assets/serif.css">
     <link rel="stylesheet" href="assets/design.css">
 
     <script>
@@ -34,6 +35,7 @@
 </head>
 
 <body>
+    <a class="mm-skip no-print" href="#dashboard-main">Skip to content</a>
 
     <!-- Read-only header: company identity + live status. No edit controls. -->
     <header id="dash-header" class="mm-dash-header sticky top-0 z-30">
@@ -70,7 +72,7 @@
         </div>
     </header>
 
-    <main id="dashboard-main" class="print-full">
+    <main id="dashboard-main" class="print-full" tabindex="-1">
 
         <div class="mm-seg-visitor mb-6" id="mm-visitor-seg">
             <div id="mm-visitor-indicator"></div>
@@ -118,7 +120,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Revenue & Expenses Trend</h3>
                             <p class="text-xs text-stone-500">Cumulative revenue vs. cumulative expenses trajectory across dates</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Performance Trend</span>
+                        <span class="eyebrow" style="color:#55655C">Performance Trend</span>
                     </div>
                     <div class="mm-chart-box tall">
                         <canvas id="revExpTrendChart"></canvas>
@@ -132,7 +134,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Assets & Liabilities Trend</h3>
                             <p class="text-xs text-stone-500">Balance sheet growth trajectory of total assets vs. liabilities</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Position Trend</span>
+                        <span class="eyebrow" style="color:#55655C">Position Trend</span>
                     </div>
                     <div class="mm-chart-box">
                         <canvas id="assetsLiabTrendChart"></canvas>
@@ -147,7 +149,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Revenue, Expenses & Net Profit Summary</h3>
                             <p class="text-xs text-stone-500">Operating performance comparison derived from Income Statement balances</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Income Statement</span>
+                        <span class="eyebrow" style="color:#55655C">Income Statement</span>
                     </div>
                     <div class="mm-chart-box">
                         <canvas id="incomeChart"></canvas>
@@ -161,7 +163,7 @@
                             <h3 class="text-base font-extrabold text-pine-800">Financial Position Structure</h3>
                             <p class="text-xs text-stone-500">Assets, Liabilities & Equity distribution</p>
                         </div>
-                        <span class="eyebrow" style="color:#71807A">Balance Sheet</span>
+                        <span class="eyebrow" style="color:#55655C">Balance Sheet</span>
                     </div>
                     <div class="mm-chart-box">
                         <canvas id="balanceChart"></canvas>
@@ -187,7 +189,7 @@
                     <p id="is-report-subtitle">Separates Gross Profit (Sales − Cost of Goods Sold) from Operating Expenses to show core trading margin</p>
                     <div class="mt-4 flex items-center justify-center gap-3 flex-wrap">
                         <span id="is-mode-badge" class="px-3 py-1 rounded-full bg-pine-50 text-[11px] font-extrabold text-pine-800 border border-pine-200">Multi-Step Format</span>
-                        <span class="text-xs font-bold" style="color:#71807A">Net Income / (Loss)</span>
+                        <span class="text-xs font-bold" style="color:#55655C">Net Income / (Loss)</span>
                         <span id="is-header-net-profit" class="text-2xl font-extrabold tabular-nums" style="letter-spacing:-.03em">0.00</span>
                     </div>
                 </div>

@@ -67,7 +67,7 @@
       <input id="mm-e" type="email" required autocomplete="email" placeholder="Email" class="${inp}">
       <input id="mm-p" type="password" required minlength="6" autocomplete="current-password" placeholder="Password (min 6 characters)" class="${inp}">
       ${co ? `<input id="mm-c" placeholder="Invite code (new staff only)" class="${inp}">` : ''}
-      <label class="flex items-start gap-2 text-xs" style="color:#71807A;line-height:1.5"><input type="checkbox" id="mm-age" class="mt-0.5"><span>I confirm I am 18 or older and agree to the <a href="${ED === 'company' ? '../' : ''}terms.html" target="_blank" class="mm-auth-link">Terms</a> and <a href="${ED === 'company' ? '../' : ''}privacy.html" target="_blank" class="mm-auth-link">Privacy Policy</a> (required to create an account)</span></label>
+      <label class="flex items-start gap-2 text-xs" style="color:#55655C;line-height:1.5"><input type="checkbox" id="mm-age" class="mt-0.5"><span>I confirm I am 18 or older and agree to the <a href="${ED === 'company' ? '../' : ''}terms.html" target="_blank" class="mm-auth-link">Terms</a> and <a href="${ED === 'company' ? '../' : ''}privacy.html" target="_blank" class="mm-auth-link">Privacy Policy</a> (required to create an account)</span></label>
       <div id="mm-m" class="text-xs font-bold text-rose-600"></div>
       <button class="mm-auth-btn">Sign in</button>
       <button type="button" id="mm-s" class="mm-auth-btn-ghost">Create account</button>
@@ -100,7 +100,7 @@
   function bar(u, role) {
     const b = document.createElement('div');
     b.id = 'mm-userbar'; b.className = 'no-print';
-    b.innerHTML = '<span></span><button id="mm-code" class="hidden" title="Click to copy the invite code"></button><button id="mm-copy" class="hidden" title="Copy invite code">Copy</button><button id="mm-new" class="hidden" title="Generate a new invite code">&#8635;</button><button id="mm-out">Log out</button>';
+    b.innerHTML = '<span></span><button id="mm-code" class="hidden" title="Click to copy the invite code"></button><button id="mm-copy" class="hidden" title="Copy invite code">Copy</button><button id="mm-new" class="hidden" title="Generate a new invite code" aria-label="Generate a new invite code">&#8635;</button><button id="mm-out">Log out</button>';
     b.firstChild.textContent = u.email + (role ? ' \u00b7 ' + role : '');
     document.body.appendChild(b);
     $('mm-out').onclick = async () => { wipe(); await auth.signOut(); location.reload(); };
