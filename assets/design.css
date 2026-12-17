@@ -434,7 +434,7 @@ footer{border-top:1px solid var(--line)}
   .mm-acc-grid{grid-template-columns:repeat(2,1fr)}
   #ledger-meta-cards{grid-template-columns:repeat(3,1fr)}
 }
-@media(max-width:1023px){
+@media(max-width:860px){
   .mm-shell{grid-template-columns:1fr}
   .mm-sidebar{position:static;height:auto;overflow:visible;border-right:0}
   .mm-sidebar header>div{padding:18px 18px 2px!important}
@@ -557,7 +557,7 @@ footer{border-top:1px solid var(--line)}
 .mm-close-x:hover i,.mm-close-x:focus-visible i{transform:rotate(90deg)}
 
 /* Bending dock: pressed item warps toward the tap */
-@media(max-width:1023px){
+@media(max-width:860px){
   .tab-btn{transition:transform .22s var(--ease-spring),color .18s}
   .tab-btn:active{transform:scale(1.07,.9)}
 }
@@ -630,7 +630,7 @@ footer{border-top:1px solid var(--line)}
 .tab-btn.active .mm-nav-no{color:var(--brass)}
 .mm-view-folio{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7C5A1D}
 .mm-folio-no{font-family:'MM Serif',Georgia,serif;font-size:19px;font-weight:700;color:var(--brass);line-height:1}
-@media(max-width:1023px){.mm-nav-no{display:none}.mm-view-folio{display:none}}
+@media(max-width:860px){.mm-nav-no{display:none}.mm-view-folio{display:none}}
 
 /* Stamped balance badge */
 .mm-stamp{
@@ -657,7 +657,7 @@ footer{border-top:1px solid var(--line)}
 #ratios-grid{gap:0;border-top:1.5px solid var(--ink)}
 .mm-ratio{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 14px;box-shadow:none}
 .mm-ratio:hover{transform:none;box-shadow:none;background:#FBF8F1}
-@media(max-width:1023px){
+@media(max-width:860px){
   #ratios-grid{border-top:0}
   .mm-ratio{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 }
@@ -994,7 +994,7 @@ body.mm-legal,body:has(.mm-legal-brand){color:var(--ink)}
 .mm-panel :focus-visible,.mm-doc :focus-visible,.mm-auth-card :focus-visible{outline-color:var(--pine)}
 
 /* ---- Mobile: glass dock upgrade, scroll-under refraction ---- */
-@media(max-width:1023px){
+@media(max-width:860px){
   .mm-shell{padding:10px;gap:10px}
   .mm-sidebar{position:static;height:auto;border-radius:24px;margin:2px}
   #nav-tabs{
@@ -1071,4 +1071,71 @@ button{white-space:normal}
   .mm-kpi-value{font-size:24px}
   .mm-hero h2{font-size:24px}
   .mm-entry-total{font-size:15px}
+}
+
+/* ============================================================
+   DESKTOP-FIRST layout layer (2026-12-18)
+   Bug: mobile breakpoint was 1024px, so a scaled desktop
+   window (e.g. 1366 @150% = ~910 CSS px) got the phone UI:
+   snap-scroll ratio strip with cut-off card, bottom dock.
+   Mobile shell now ends at 860px; 861px+ is desktop layout
+   (sidebar, grids), tuned at 861-1100 / 1101-1279 / 1280+.
+   ============================================================ */
+
+/* Ratio cards: label + badge share a line area, never 3-line wrap */
+.mm-ratio{display:flex;flex-direction:column}
+.mm-ratio>div:first-child{flex-wrap:wrap;align-items:flex-start!important;row-gap:6px}
+.mm-ratio .eyebrow{flex:1 1 130px;min-width:0;font-size:10.5px;letter-spacing:.1em;line-height:1.45}
+.mm-ratio>div:first-child>span:last-child{flex:none;white-space:nowrap;margin-left:auto}
+.mm-ratio-value{margin-top:2px}
+.mm-ratio>div:last-child{margin-top:auto!important}
+
+@media(min-width:861px){
+  /* Desktop shell everywhere above phone width */
+  .mm-shell{grid-template-columns:232px minmax(0,1fr)}
+  main{padding:24px 26px 44px}
+  .mm-topbar{margin:14px 26px 0}
+  /* Ratios: full grid, all cards visible, no horizontal scroll */
+  #ratios-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;overflow:visible}
+  .mm-ratio{flex:none;scroll-snap-align:none;padding:18px 20px}
+  .mm-ratio-value{font-size:32px}
+  /* KPI bento: 2 cols in small-desktop range, wide/hero span both */
+  #kpi-grid{grid-template-columns:repeat(2,1fr)}
+  /* Charts: 2-col bento, wide cell spans both */
+  .mm-bento{grid-template-columns:repeat(2,1fr)}
+  .mm-bento .cell-wide{grid-column:span 2}
+  .mm-chart-box{height:280px}
+  .mm-chart-box.tall{height:320px}
+  /* Journal vouchers use full column width, roomier amount cols */
+  .mm-line-row{grid-template-columns:38px minmax(0,1fr) 150px 150px}
+  /* Statement documents: readable measure, centred */
+  .mm-doc{max-width:980px;margin-left:auto;margin-right:auto}
+  /* Ledger chips wrap on desktop instead of scroll strip */
+  .mm-chips{flex-wrap:wrap;overflow:visible}
+  /* Hero uses width, copy measure stays readable */
+  .mm-hero{padding:32px 36px}
+}
+@media(min-width:1101px){
+  .mm-shell{grid-template-columns:252px minmax(0,1fr)}
+  #kpi-grid{grid-template-columns:repeat(4,1fr)}
+  .mm-bento{grid-template-columns:repeat(3,1fr)}
+  .mm-acc-grid{grid-template-columns:repeat(3,1fr)}
+  #ledger-meta-cards{grid-template-columns:repeat(6,1fr)}
+}
+@media(min-width:1280px){
+  main{max-width:1320px;padding:28px 34px 52px}
+  .mm-topbar{margin:16px 34px 0}
+  /* All four ratio cards in one row */
+  #ratios-grid{grid-template-columns:repeat(4,1fr)}
+  .mm-ratio{padding:20px 22px}
+  .mm-ratio-value{font-size:34px}
+  .mm-chart-box{height:300px}
+  .mm-chart-box.tall{height:340px}
+  .mm-hero{padding:36px 40px}
+  .mm-entry-list{padding:20px 24px 24px}
+  .mm-acc-grid{padding:20px 24px 24px}
+}
+@media print{
+  #ratios-grid{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
+  .mm-doc{max-width:none}
 }
