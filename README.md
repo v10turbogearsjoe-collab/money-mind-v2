@@ -36,3 +36,12 @@ One codebase, two editions. The edition is chosen by the `data-edition` attribut
 
 ## v2 design
 This copy carries the v2 editorial redesign (warm paper, ledger green, brass): `assets/design.css` holds the design system, `assets/motion.js` the microinteractions (nav indicator, KPI count-up, view transitions). Accounting logic, data model, auth, and database rules are unchanged from v1.
+## v2.1 structural redesign (2026-12-17)
+Same accounting core, Firebase config, rules, auth and QR logic — only structure/presentation changed:
+bento dashboard with dark hero tile, floating glass bottom dock on mobile (glass top bar + action sheet),
+journal entries as cards, ledger account chips + movement timeline, accounts as card grid, formal
+statement documents with double-rule totals, spring microinteractions (sliding indicators, count-ups,
+staggered entrances), and all 7 UI states (empty / loading skeleton / error / success / disabled /
+offline banner). Identity lives in `assets/design.css`; motion/shell behaviour in `assets/motion.js`.
+Dark mode intentionally not added: the Tailwind utility classes in templates would need a full audit
+to avoid breaking print and statement contrast.

@@ -139,18 +139,16 @@ function showToast(message, type = 'success') {
     const bgClass = type === 'success' ? 'bg-pine-600' : (type === 'error' ? 'bg-rose-600' : 'bg-pine-800');
     const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info');
 
-    toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+    toast.className = `${bgClass} mm-toast-${type} text-white px-5 py-3.5 flex items-center gap-3 text-sm font-bold pointer-events-auto`;
     toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(message)}</span>`;
     container.appendChild(toast);
 
-    requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-    });
-
     setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.style.transition = 'opacity .3s, transform .3s';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px) scale(.96)';
         setTimeout(() => toast.remove(), 300);
-    }, 3200);
+    }, type === 'error' ? 5200 : 3200);
 }
 
 // Utility: Custom Confirmation Modal
@@ -577,6 +575,18 @@ function populateAccountDropdowns() {
     } else if (accounts.length > 0) {
         ledgerSelect.value = accounts[0].code;
     }
+    renderLedgerChips(ledgerSelect.value);
+}
+
+function renderLedgerChips(activeCode) {
+    const wrap = document.getElementById('ledger-chips');
+    if (!wrap) return;
+    wrap.innerHTML = accounts.map(a => `
+        <button type="button" role="tab" aria-selected="${a.code === activeCode}" class="mm-chip ${a.code === activeCode ? 'active' : ''}" onclick="openAccountInLedger('${escCode(a.code)}')">
+            <span class="code">${esc(a.code)}</span><span>${esc(a.name)}</span>
+        </button>`).join('');
+    const active = wrap.querySelector('.mm-chip.active');
+    if (active) active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 }
 
 // ---------------------------------------------------------------------
@@ -598,45 +608,45 @@ function renderLedgerView(state = computeAccountingState()) {
         { label: 'Ending Balance', val: formatMoney(acc.netBalance), color: 'text-pine-900 bg-pine-50' }
     ];
 
-    document.getElementById('ledger-meta-cards').innerHTML = metaItems.map(m => `
-        <div class="p-3.5 rounded-xl border border-stone-200 bg-stone-50/60">
-            <div class="text-xs text-stone-500 font-semibold">${m.label}</div>
-            <div class="text-base font-extrabold ${m.color} mt-1 tabular-nums px-1.5 py-0.5 rounded-lg inline-block">${m.val}</div>
+    document.getElementById('ledger-meta-cards').innerHTML = metaItems.map((m, i) => `
+        <div class="mm-meta ${i === metaItems.length - 1 ? 'hero' : ''}">
+            <div class="lbl">${m.label}</div>
+            <div class="val">${esc(m.val)}</div>
         </div>
     `).join('');
+    renderLedgerChips(selectedCode);
 
     const tbody = document.getElementById('ledger-tbody');
     const tfoot = document.getElementById('ledger-tfoot');
+    const chip = (d) => {
+        const dt = new Date(d + 'T00:00:00');
+        if (isNaN(dt)) return `<div class="mm-date-chip"><b>—</b><span>${esc(d)}</span></div>`;
+        return `<div class="mm-date-chip"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('en-US', { month: 'short' })} ${String(dt.getFullYear()).slice(2)}</span></div>`;
+    };
 
     if (acc.movements.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6"><div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-folder-open"></i></div><div class="mm-empty-title">No movements in this account</div><p class="mm-empty-sub">Post a journal entry touching this account and it will show here with a running balance.</p></div></td></tr>`;
+        tbody.innerHTML = `<div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-folder-open"></i></div><div class="mm-empty-title">No movements in this account</div><p class="mm-empty-sub">Post a journal entry touching this account and it will show here with a running balance.</p><button type="button" onclick="switchTab('journal')" class="mm-empty-btn"><i class="fa-solid fa-plus"></i>Record an entry</button></div>`;
         tfoot.innerHTML = '';
     } else {
-        tbody.innerHTML = acc.movements.map(mov => `
-            <tr class="hover:bg-stone-50 transition">
-                <td class="py-3 px-4 text-stone-600 tabular-nums">${mov.date}</td>
-                <td class="py-3 px-4 font-extrabold text-pine-800">${mov.entryId}</td>
-                <td class="py-3 px-4 text-stone-800 font-medium">${esc(mov.description)}</td>
-                <td class="py-3 px-4 text-right font-bold tabular-nums ${mov.debit > 0 ? 'text-pine-700' : 'text-stone-300'}">
-                    ${mov.debit > 0 ? formatMoney(mov.debit) : '—'}
-                </td>
-                <td class="py-3 px-4 text-right font-bold tabular-nums ${mov.credit > 0 ? 'text-pine-700' : 'text-stone-300'}">
-                    ${mov.credit > 0 ? formatMoney(mov.credit) : '—'}
-                </td>
-                <td class="py-3 px-4 text-right font-extrabold tabular-nums bg-pine-50/40 text-pine-900">
-                    ${formatMoney(mov.runningBalance)}
-                </td>
-            </tr>
+        tbody.innerHTML = acc.movements.map((mov, i) => `
+            <div class="mm-tl-item" style="--d:${Math.min(i, 8)}">
+                ${chip(mov.date)}
+                <div class="mm-tl-rail"><span class="mm-tl-dot ${mov.credit > 0 ? 'credit' : ''}"></span></div>
+                <div>
+                    <div class="mm-tl-title">${esc(mov.description)}</div>
+                    <div class="mm-tl-sub">${mov.entryId} · ${mov.debit > 0 ? 'Debit ' + formatMoney(mov.debit) : 'Credit ' + formatMoney(mov.credit)}</div>
+                </div>
+                <div class="mm-tl-amount">${formatMoney(mov.runningBalance)}<small>Balance</small></div>
+            </div>
         `).join('');
 
         tfoot.innerHTML = `
-            <tr>
-                <td colspan="3" class="py-3.5 px-4 text-right text-stone-700">Account Totals & Ending Balance:</td>
-                <td class="py-3.5 px-4 text-right tabular-nums text-pine-700">${formatMoney(acc.totalDebit)}</td>
-                <td class="py-3.5 px-4 text-right tabular-nums text-pine-700">${formatMoney(acc.totalCredit)}</td>
-                <td class="py-3.5 px-4 text-right tabular-nums text-pine-900 bg-pine-100/70">${formatMoney(acc.netBalance)} (${acc.normalBalance})</td>
-            </tr>
-        `;
+            <div class="mm-register-foot">
+                <span class="lbl">Account Totals & Ending Balance</span>
+                <span>Dr&nbsp;${formatMoney(acc.totalDebit)}</span>
+                <span>Cr&nbsp;${formatMoney(acc.totalCredit)}</span>
+                <span>${formatMoney(acc.netBalance)} (${acc.normalBalance})</span>
+            </div>`;
     }
 }
 
@@ -908,39 +918,26 @@ function renderChartOfAccounts(state = computeAccountingState()) {
     const tbody = document.getElementById('accounts-tbody');
 
     if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8"><div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div><div class="mm-empty-title">No accounts match</div><p class="mm-empty-sub">Try a different code or name, or clear the search.</p></div></td></tr>`;
+        tbody.innerHTML = `<div class="mm-empty" style="grid-column:1/-1"><div class="mm-empty-icon"><i class="fa-solid fa-magnifying-glass"></i></div><div class="mm-empty-title">No accounts match</div><p class="mm-empty-sub">Try a different code or name, or clear the search.</p></div>`;
         return;
     }
 
-    tbody.innerHTML = list.map(acc => {
+    tbody.innerHTML = list.map((acc, i) => {
         const hasMovements = acc.movements.length > 0;
         return `
-            <tr class="hover:bg-stone-50 transition">
-                <td class="py-3 px-4 font-mono text-xs font-extrabold text-pine-800">${esc(acc.code)}</td>
-                <td class="py-3 px-4 font-bold text-stone-800">${esc(acc.name)}</td>
-                <td class="py-3 px-4">
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-pine-50 text-pine-800">${esc(acc.category)}</span>
-                </td>
-                <td class="py-3 px-4 text-xs text-stone-600">${esc(acc.subCategory)}</td>
-                <td class="py-3 px-4">
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${acc.normalBalance === 'Debit' ? 'bg-pine-50 text-pine-700' : 'bg-pine-50 text-pine-700'}">
-                        ${acc.normalBalance}
-                    </span>
-                </td>
-                <td class="py-3 px-4 text-xs font-semibold text-stone-600">${acc.statement}</td>
-                <td class="py-3 px-4 text-right font-extrabold tabular-nums text-pine-900">${formatMoney(acc.netBalance)}</td>
-                <td class="py-3 px-4 text-center no-print">
-                    <div class="inline-flex items-center gap-1.5">
-                        <button onclick="startEditAccount('${escCode(acc.code)}')" class="p-1.5 rounded-lg text-brass-600 hover:bg-brass-50 transition" title="Edit Account">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                        </button>
-                        <button onclick="confirmDeleteAccount('${escCode(acc.code)}')" class="p-1.5 rounded-lg ${hasMovements ? 'text-stone-300 hover:text-rose-500' : 'text-rose-600 hover:bg-rose-50'} transition" title="${hasMovements ? 'Account linked to journal entries (click for details)' : 'Delete Account'}">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `;
+            <div class="mm-acc-card" style="--d:${Math.min(i, 9)}">
+                <div class="mm-acc-top">
+                    <span class="mm-acc-code">${esc(acc.code)}</span>
+                    <span class="mm-acc-cat">${esc(acc.category)}</span>
+                </div>
+                <div class="mm-acc-name">${esc(acc.name)}</div>
+                <div class="mm-acc-sub">${esc(acc.subCategory)} · ${acc.statement}</div>
+                <div class="mm-acc-bal"><span>${formatMoney(acc.netBalance)}</span><small>${acc.normalBalance} balance</small></div>
+                <div class="mm-acc-actions no-print">
+                    <button onclick="startEditAccount('${escCode(acc.code)}')" title="Edit Account"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                    <button onclick="confirmDeleteAccount('${escCode(acc.code)}')" class="del ${hasMovements ? 'is-locked' : ''}" title="${hasMovements ? 'Protected: this account has posted journal entries — click for details' : 'Delete Account'}"><i class="fa-solid fa-trash-can"></i> ${hasMovements ? 'Protected' : 'Delete'}</button>
+                </div>
+            </div>`;
     }).join('');
 }
 
@@ -1035,8 +1032,9 @@ function renderDashboard(state = computeAccountingState()) {
         }
     ];
 
-    document.getElementById('kpi-grid').innerHTML = kpis.map(kpi => `
-        <div class="mm-kpi" style="--kpi-accent:${kpi.accent}">
+    const kpiSpans = ['kpi-wide', '', 'kpi-hero', '', '', '', 'kpi-wide', 'kpi-wide'];
+    document.getElementById('kpi-grid').innerHTML = kpis.map((kpi, i) => `
+        <div class="mm-kpi ${kpiSpans[i] || ''} ${String(kpi.value).trim().startsWith('-') ? 'is-negative' : ''}" style="--kpi-accent:${kpi.accent};--d:${i}">
             <div class="mm-kpi-label"><i class="fa-solid ${kpi.icon}"></i><span>${kpi.title}</span></div>
             <div class="mm-kpi-value">${kpi.value}</div>
             <p class="mm-kpi-sub">${kpi.sub}</p>
@@ -1120,8 +1118,8 @@ function renderDashboard(state = computeAccountingState()) {
         }
     ];
 
-    document.getElementById('ratios-grid').innerHTML = ratios.map(r => `
-        <div class="mm-ratio">
+    document.getElementById('ratios-grid').innerHTML = ratios.map((r, i) => `
+        <div class="mm-ratio" style="--d:${i}">
             <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="eyebrow" style="color:#71807A">${r.title}</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.badge.cls}">${r.badge.text}</span>
@@ -1134,25 +1132,30 @@ function renderDashboard(state = computeAccountingState()) {
 
     const recent = [...state.sortedEntries].reverse().slice(0, 5);
     const recentBody = document.getElementById('dashboard-recent-entries');
+    const dateChip = (d) => {
+        const dt = new Date(d + 'T00:00:00');
+        if (isNaN(dt)) return `<div class="mm-date-chip"><b>—</b><span>${esc(d)}</span></div>`;
+        return `<div class="mm-date-chip"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('en-US', { month: 'short' })} ${String(dt.getFullYear()).slice(2)}</span></div>`;
+    };
     if (recent.length === 0) {
-        recentBody.innerHTML = `<tr><td colspan="5"><div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-book-open"></i></div><div class="mm-empty-title">No entries yet</div><p class="mm-empty-sub">Posted journal entries will appear here, newest first.</p><button type="button" onclick="switchTab(\'journal\')" class="mm-empty-btn"><i class="fa-solid fa-plus"></i>Record your first entry</button></div></td></tr>`;
+        recentBody.innerHTML = `<div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-book-open"></i></div><div class="mm-empty-title">No entries yet</div><p class="mm-empty-sub">Posted journal entries will appear here, newest first.</p><button type="button" onclick="switchTab('journal')" class="mm-empty-btn"><i class="fa-solid fa-plus"></i>Record your first entry</button></div>`;
     } else {
-        recentBody.innerHTML = recent.map(ent => {
-            const total = ent.lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
+        recentBody.innerHTML = recent.map((ent, i) => {
+            const total = ent.lines.reduce((sum, l) => sum + (Number(l.debit) || 0), 0);
             const accountsSummary = ent.lines.map(l => {
                 const acc = state.accountMap[l.accountCode];
                 return esc(acc ? acc.name : l.accountCode);
             }).join(' / ');
-
             return `
-                <tr class="hover:bg-stone-50 transition">
-                    <td class="py-3 px-4 font-extrabold text-pine-800">${ent.id}</td>
-                    <td class="py-3 px-4 text-stone-600 tabular-nums">${ent.date}</td>
-                    <td class="py-3 px-4 font-semibold text-stone-800">${esc(ent.description)}</td>
-                    <td class="py-3 px-4 text-xs text-stone-500">${accountsSummary}</td>
-                    <td class="py-3 px-4 text-right font-extrabold text-pine-700 tabular-nums">${formatMoney(total)}</td>
-                </tr>
-            `;
+                <div class="mm-tl-item" style="--d:${i}">
+                    ${dateChip(ent.date)}
+                    <div class="mm-tl-rail"><span class="mm-tl-dot"></span></div>
+                    <div>
+                        <div class="mm-tl-title">${esc(ent.description)}</div>
+                        <div class="mm-tl-sub">${ent.id} · ${accountsSummary}</div>
+                    </div>
+                    <div class="mm-tl-amount">${formatMoney(total)}<small>Posted</small></div>
+                </div>`;
         }).join('');
     }
 
@@ -1161,6 +1164,21 @@ function renderDashboard(state = computeAccountingState()) {
 
 function renderDashboardCharts(state) {
     Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.color = '#71807A';
+    const areaFill = (hex) => (context) => {
+        const { ctx, chartArea } = context.chart;
+        if (!chartArea) return hex + '22';
+        const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+        g.addColorStop(0, hex + '4D');
+        g.addColorStop(1, hex + '00');
+        return g;
+    };
+    const tooltipStyle = {
+        backgroundColor: '#06231B', titleFont: { weight: '800', size: 12 },
+        bodyFont: { weight: '700', size: 12.5 }, padding: 12, cornerRadius: 11,
+        displayColors: false, caretSize: 6
+    };
+    const drawIn = { duration: 850, easing: 'easeOutQuart', delay: (c) => c.datasetIndex * 140 };
 
     // 1. Revenue & Expenses Time-Series Line Chart
     const ctxTrend1 = document.getElementById('revExpTrendChart').getContext('2d');
@@ -1175,23 +1193,23 @@ function renderDashboardCharts(state) {
                     label: 'Cumulative Revenue',
                     data: state.trendSeries.revenues,
                     borderColor: '#1E6449',
-                    backgroundColor: 'rgba(30, 100, 73, 0.12)',
+                    backgroundColor: areaFill('#1E6449'),
                     borderWidth: 3,
-                    pointRadius: 4,
+                    pointRadius: 0, pointBackgroundColor: '#F7F4EE', pointBorderWidth: 2.5,
                     pointHoverRadius: 6,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.38
                 },
                 {
                     label: 'Cumulative Expenses',
                     data: state.trendSeries.expenses,
                     borderColor: '#B3402E',
-                    backgroundColor: 'rgba(179, 64, 46, 0.10)',
+                    backgroundColor: areaFill('#B3402E'),
                     borderWidth: 3,
-                    pointRadius: 4,
+                    pointRadius: 0, pointBackgroundColor: '#F7F4EE', pointBorderWidth: 2.5,
                     pointHoverRadius: 6,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.38
                 }
             ]
         },
@@ -1199,12 +1217,14 @@ function renderDashboardCharts(state) {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
+            animation: drawIn,
             plugins: {
                 legend: {
                     position: 'top',
                     labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } }
                 },
                 tooltip: {
+                    ...tooltipStyle,
                     callbacks: {
                         label: ctx => ` ${ctx.dataset.label}: ${formatMoney(ctx.raw)}`
                     }
@@ -1230,23 +1250,23 @@ function renderDashboardCharts(state) {
                     label: 'Total Assets',
                     data: state.trendSeries.assets,
                     borderColor: '#0E5B45',
-                    backgroundColor: 'rgba(14, 91, 69, 0.12)',
+                    backgroundColor: areaFill('#0E5B45'),
                     borderWidth: 3,
-                    pointRadius: 4,
+                    pointRadius: 0, pointBackgroundColor: '#F7F4EE', pointBorderWidth: 2.5,
                     pointHoverRadius: 6,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.38
                 },
                 {
                     label: 'Total Liabilities',
                     data: state.trendSeries.liabilities,
                     borderColor: '#B98A2F',
-                    backgroundColor: 'rgba(185, 138, 47, 0.12)',
+                    backgroundColor: areaFill('#B98A2F'),
                     borderWidth: 3,
-                    pointRadius: 4,
+                    pointRadius: 0, pointBackgroundColor: '#F7F4EE', pointBorderWidth: 2.5,
                     pointHoverRadius: 6,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.38
                 }
             ]
         },
@@ -1254,12 +1274,14 @@ function renderDashboardCharts(state) {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
+            animation: drawIn,
             plugins: {
                 legend: {
                     position: 'top',
                     labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } }
                 },
                 tooltip: {
+                    ...tooltipStyle,
                     callbacks: {
                         label: ctx => ` ${ctx.dataset.label}: ${formatMoney(ctx.raw)}`
                     }
@@ -1292,7 +1314,7 @@ function renderDashboardCharts(state) {
                     'rgba(179, 64, 46, 0.88)',
                     'rgba(14, 91, 69, 0.92)'
                 ],
-                borderRadius: 10,
+                borderRadius: 13, borderSkipped: false,
                 maxBarThickness: 56
             }]
         },
@@ -1302,6 +1324,7 @@ function renderDashboardCharts(state) {
             plugins: {
                 legend: { display: false },
                 tooltip: {
+                    ...tooltipStyle,
                     callbacks: {
                         label: ctx => ` ${formatMoney(ctx.raw)}`
                     }
@@ -1347,13 +1370,14 @@ function renderDashboardCharts(state) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
+            cutout: '68%', hoverOffset: 10,
             plugins: {
                 legend: {
                     position: 'bottom',
                     labels: { boxWidth: 12, padding: 14, font: { size: 11, weight: 'bold' } }
                 },
                 tooltip: {
+                    ...tooltipStyle,
                     callbacks: {
                         label: ctx => ` ${ctx.label}: ${formatMoney(ctx.raw)}`
                     }
@@ -1490,14 +1514,17 @@ function updateJournalFormTotals() {
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-stone-200 text-stone-600';
         statusBadge.innerHTML = 'Enter amounts...';
         submitBtn.disabled = true;
+        submitBtn.title = 'Add at least two balanced lines (debits = credits) to enable posting';
     } else if (diff < 0.01 && validLinesCount >= 2) {
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-pine-100 text-pine-800 border border-pine-300';
         statusBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Entry Balanced & Ready to Post';
         submitBtn.disabled = false;
+        submitBtn.title = 'Post this voucher to the General Ledger';
     } else {
         statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300';
         statusBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Out of Balance (Diff: ${formatMoney(diff)})`;
         submitBtn.disabled = true;
+        submitBtn.title = `Debits and credits differ by ${formatMoney(diff)} — balance them to enable posting`;
     }
 }
 
@@ -1573,47 +1600,51 @@ function renderJournalTable(state = computeAccountingState()) {
     let sumDebit = 0;
     let sumCredit = 0;
 
+    const chip = (d) => {
+        const dt = new Date(d + 'T00:00:00');
+        if (isNaN(dt)) return `<div class="mm-date-chip"><b>—</b><span>${esc(d)}</span></div>`;
+        return `<div class="mm-date-chip"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('en-US', { month: 'short' })} ${String(dt.getFullYear()).slice(2)}</span></div>`;
+    };
     if (filteredEntries.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8"><div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-filter"></i></div><div class="mm-empty-title">Nothing matches that filter</div><p class="mm-empty-sub">Clear the search or account filter to see the full register.</p></div></td></tr>`;
+        tbody.innerHTML = `<div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-filter"></i></div><div class="mm-empty-title">Nothing matches that filter</div><p class="mm-empty-sub">Clear the search or account filter to see the full register.</p></div>`;
     } else {
         tbody.innerHTML = filteredEntries.map((ent, entIdx) => {
-            const bgGroup = entIdx % 2 === 0 ? 'bg-white' : 'bg-stone-50/50';
-            return ent.lines.map((line, lineIdx) => {
+            const total = ent.lines.reduce((sum, l) => sum + (Number(l.debit) || 0), 0);
+            const lines = ent.lines.map(line => {
                 const acc = state.accountMap[line.accountCode] || { code: line.accountCode, name: 'Unknown Account' };
                 sumDebit += line.debit;
                 sumCredit += line.credit;
-
-                const isFirst = lineIdx === 0;
-                const rowBorder = isFirst ? 'border-t-2 border-stone-200' : 'border-t border-stone-100';
-
+                const isCredit = line.credit > 0;
                 return `
-                    <tr class="${bgGroup} ${rowBorder} hover:bg-pine-50/30 transition">
-                        <td class="py-2.5 px-4 font-extrabold text-pine-800">${isFirst ? ent.id : ''}</td>
-                        <td class="py-2.5 px-4 text-stone-600 tabular-nums">${isFirst ? ent.date : ''}</td>
-                        <td class="py-2.5 px-4 font-mono text-xs font-bold text-stone-500">${esc(acc.code)}</td>
-                        <td class="py-2.5 px-4 font-bold ${line.credit > 0 ? 'pl-8 text-stone-700' : 'text-pine-900'}">
-                            ${line.credit > 0 ? 'Cr. ' : 'Dr. '}${esc(acc.name)}
-                        </td>
-                        <td class="py-2.5 px-4 text-xs text-stone-600">
-                            ${isFirst ? `<span class="font-semibold text-stone-800">${esc(ent.description)}</span>` : ''}
-                            ${line.note ? `<span class="text-stone-400 block">${esc(line.note)}</span>` : ''}
-                        </td>
-                        <td class="py-2.5 px-4 text-right font-bold tabular-nums ${line.debit > 0 ? 'text-pine-700' : 'text-stone-300'}">
-                            ${line.debit > 0 ? formatMoney(line.debit) : '—'}
-                        </td>
-                        <td class="py-2.5 px-4 text-right font-bold tabular-nums ${line.credit > 0 ? 'text-pine-700' : 'text-stone-300'}">
-                            ${line.credit > 0 ? formatMoney(line.credit) : '—'}
-                        </td>
-                        <td class="py-2.5 px-4 text-center no-print">
-                            ${isFirst ? `
-                                <button onclick="confirmDeleteEntry('${ent.id}')" class="text-stone-400 hover:text-rose-600 transition p-1" title="Delete Entry">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            ` : ''}
-                        </td>
-                    </tr>
-                `;
+                    <div class="mm-line-row">
+                        <span class="mm-drcr ${isCredit ? 'cr' : ''}">${isCredit ? 'CR' : 'DR'}</span>
+                        <span class="mm-line-acc" style="${isCredit ? 'padding-left:22px' : ''}"><span class="code">${esc(acc.code)}</span>${esc(acc.name)}${line.note ? `<span class="note">${esc(line.note)}</span>` : ''}</span>
+                        <span class="mm-line-amt ${line.debit > 0 ? '' : 'dim'}">${line.debit > 0 ? formatMoney(line.debit) : '—'}</span>
+                        <span class="mm-line-amt ${line.credit > 0 ? '' : 'dim'}">${line.credit > 0 ? formatMoney(line.credit) : '—'}</span>
+                    </div>`;
             }).join('');
+            return `
+                <article class="mm-entry-card" style="--d:${Math.min(entIdx, 8)}">
+                    <div class="mm-entry-head">
+                        ${chip(ent.date)}
+                        <div>
+                            <div class="mm-entry-id">${ent.id}</div>
+                            <div class="mm-entry-desc">${esc(ent.description)}</div>
+                        </div>
+                        <div class="mm-entry-total">${formatMoney(total)}<small>Voucher total</small></div>
+                        <button onclick="confirmDeleteEntry('${ent.id}')" class="mm-entry-del no-print" title="Delete Entry" aria-label="Delete entry ${ent.id}">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <div class="mm-entry-lines">
+                        <div class="mm-line-row" style="border-bottom:1.5px solid var(--ink);padding-bottom:6px">
+                            <span></span><span style="font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)">Account</span>
+                            <span class="mm-line-amt" style="font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)">Debit</span>
+                            <span class="mm-line-amt" style="font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)">Credit</span>
+                        </div>
+                        ${lines}
+                    </div>
+                </article>`;
         }).join('');
     }
 
@@ -1689,7 +1720,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
 
     if (isSingleStep) {
         html += `
-            <tr class=" font-extrabold text-pine-950 border-b border-pine-200">
+            <tr class="stmt-section">
                 <td colspan="3" class="py-3 px-4 flex items-center gap-2">
                     <i class="fa-solid fa-circle-plus text-pine-600"></i>
                     <span>Revenues</span>
@@ -1707,7 +1738,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
             `;
         });
         html += `
-            <tr class="bg-pine-100/70 font-extrabold text-pine-950 border-t border-pine-300">
+            <tr class="stmt-total">
                 <td class="py-3 px-4">Total Revenues</td>
                 <td class="py-3 px-4 text-right tabular-nums text-base">${formatMoney(state.totalRevenue)}</td>
                 <td class="py-3 px-4 text-right tabular-nums">100.0%</td>
@@ -1716,7 +1747,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
 
         const allExpenseAccounts = [...state.cogsAccounts, ...state.opexAccounts];
         html += `
-            <tr class=" font-extrabold text-rose-950 border-y border-rose-200">
+            <tr class="stmt-section">
                 <td colspan="3" class="py-3 px-4 flex items-center gap-2">
                     <i class="fa-solid fa-circle-minus text-rose-600"></i>
                     <span>Expenses</span>
@@ -1734,18 +1765,15 @@ function renderIncomeStatement(state = computeAccountingState()) {
             `;
         });
         html += `
-            <tr class="bg-rose-100/70 font-extrabold text-rose-950 border-t border-rose-300">
+            <tr class="stmt-total">
                 <td class="py-3 px-4">Total Expenses</td>
                 <td class="py-3 px-4 text-right tabular-nums text-base text-rose-800">(${formatMoney(state.totalAllExpenses)})</td>
                 <td class="py-3 px-4 text-right tabular-nums">${pct(state.totalAllExpenses)}</td>
             </tr>
         `;
 
-        const netBg = state.netProfit >= 0
-            ? ' text-white'
-            : ' text-white';
         html += `
-            <tr class="${netBg} font-extrabold text-base">
+            <tr class="stmt-grand">
                 <td class="py-4 px-4">${state.netProfit >= 0 ? 'Net Income (Total Revenues − Total Expenses)' : 'Net Loss (Total Revenues − Total Expenses)'}</td>
                 <td class="py-4 px-4 text-right tabular-nums text-lg">${formatMoney(state.netProfit)}</td>
                 <td class="py-4 px-4 text-right tabular-nums">${pct(state.netProfit)}</td>
@@ -1753,7 +1781,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
         `;
     } else {
         html += `
-            <tr class=" font-extrabold text-pine-950 border-b border-pine-200">
+            <tr class="stmt-section">
                 <td colspan="3" class="py-3 px-4 flex items-center gap-2">
                     <i class="fa-solid fa-1 text-xs w-5 h-5 rounded-full bg-pine-600 text-white inline-flex items-center justify-center"></i>
                     <span>Operating Revenues (Sales)</span>
@@ -1771,7 +1799,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
             `;
         });
         html += `
-            <tr class="bg-pine-100/70 font-extrabold text-pine-950 border-t border-pine-300">
+            <tr class="stmt-total">
                 <td class="py-3 px-4">Net Sales Revenue</td>
                 <td class="py-3 px-4 text-right tabular-nums text-base">${formatMoney(state.totalRevenue)}</td>
                 <td class="py-3 px-4 text-right tabular-nums">100.0%</td>
@@ -1779,7 +1807,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
         `;
 
         html += `
-            <tr class=" font-extrabold text-brass-950 border-y border-brass-200">
+            <tr class="stmt-section">
                 <td colspan="3" class="py-3 px-4 flex items-center gap-2">
                     <i class="fa-solid fa-2 text-xs w-5 h-5 rounded-full bg-brass-600 text-white inline-flex items-center justify-center"></i>
                     <span>Cost of Goods Sold (COGS)</span>
@@ -1798,7 +1826,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
         });
 
         html += `
-            <tr class=" font-extrabold text-pine-950 border-y-2 border-pine-300 text-base">
+            <tr class="stmt-section">
                 <td class="py-3.5 px-4">Gross Profit (Net Sales − Cost of Goods Sold)</td>
                 <td class="py-3.5 px-4 text-right tabular-nums text-pine-900">${formatMoney(state.grossProfit)}</td>
                 <td class="py-3.5 px-4 text-right tabular-nums text-pine-900">${pct(state.grossProfit)}</td>
@@ -1806,7 +1834,7 @@ function renderIncomeStatement(state = computeAccountingState()) {
         `;
 
         html += `
-            <tr class=" font-extrabold text-rose-950 border-b border-rose-200">
+            <tr class="stmt-section">
                 <td colspan="3" class="py-3 px-4 flex items-center gap-2">
                     <i class="fa-solid fa-3 text-xs w-5 h-5 rounded-full bg-rose-600 text-white inline-flex items-center justify-center"></i>
                     <span>Operating Expenses (SG&A)</span>
@@ -1824,18 +1852,15 @@ function renderIncomeStatement(state = computeAccountingState()) {
             `;
         });
         html += `
-            <tr class="bg-rose-100/70 font-extrabold text-rose-950 border-t border-rose-300">
+            <tr class="stmt-total">
                 <td class="py-3 px-4">Total Operating Expenses</td>
                 <td class="py-3 px-4 text-right tabular-nums text-rose-800">(${formatMoney(state.totalOpex)})</td>
                 <td class="py-3 px-4 text-right tabular-nums">${pct(state.totalOpex)}</td>
             </tr>
         `;
 
-        const netBg = state.netProfit >= 0
-            ? ' text-white'
-            : ' text-white';
         html += `
-            <tr class="${netBg} font-extrabold text-base">
+            <tr class="stmt-grand">
                 <td class="py-4 px-4">${state.netProfit >= 0 ? 'Net Income (Gross Profit − Operating Expenses)' : 'Net Loss'}</td>
                 <td class="py-4 px-4 text-right tabular-nums text-lg">${formatMoney(state.netProfit)}</td>
                 <td class="py-4 px-4 text-right tabular-nums">${pct(state.netProfit)}</td>
@@ -1854,7 +1879,7 @@ function renderBalanceSheet(state = computeAccountingState()) {
     const isBalanced = Math.abs(state.totalAssets - state.totalLiabilitiesAndEquity) < 0.01;
 
     if (isBalanced) {
-        banner.className = 'rounded-2xl p-4 border border-pine-300 bg-pine-50 text-pine-900 flex flex-col sm:flex-row items-center justify-between gap-3';
+        banner.className = 'mm-equation'; banner.style.cssText = 'background:var(--pine-ink);color:#F7F4EE;box-shadow:var(--shadow-lift)';
         banner.innerHTML = `
             <div class="flex items-center gap-3">
                 <i class="fa-solid fa-circle-check text-2xl text-pine-600"></i>
@@ -1868,7 +1893,7 @@ function renderBalanceSheet(state = computeAccountingState()) {
             </div>
         `;
     } else {
-        banner.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-3';
+        banner.className = 'mm-equation'; banner.style.cssText = 'background:var(--red-soft);color:#7A2A1D;border:1px solid #EBC9BF';
         banner.innerHTML = `
             <div class="flex items-center gap-3">
                 <i class="fa-solid fa-triangle-exclamation text-2xl text-rose-600"></i>
@@ -1878,7 +1903,7 @@ function renderBalanceSheet(state = computeAccountingState()) {
         `;
     }
 
-    let assetsHtml = `<tr class="bg-stone-50 font-extrabold text-pine-800"><td colspan="2" class="py-2 px-3 rounded-lg">Current Assets</td></tr>`;
+    let assetsHtml = `<tr class="stmt-section"><td colspan="2" class="py-2 px-3 rounded-lg">Current Assets</td></tr>`;
     state.currentAssets.forEach(acc => {
         const val = acc.debitBalance - acc.creditBalance;
         assetsHtml += `
@@ -1889,11 +1914,11 @@ function renderBalanceSheet(state = computeAccountingState()) {
         `;
     });
     assetsHtml += `
-        <tr class="bg-stone-100/80 font-extrabold text-stone-800">
+        <tr class="stmt-total">
             <td class="py-2.5 px-3">Total Current Assets</td>
             <td class="py-2.5 px-3 text-right tabular-nums">${formatMoney(state.totalCurrentAssets)}</td>
         </tr>
-        <tr class="bg-stone-50 font-extrabold text-pine-800"><td colspan="2" class="py-2 px-3 pt-4">Fixed Assets</td></tr>
+        <tr class="stmt-section"><td colspan="2" class="py-2 px-3 pt-4">Fixed Assets</td></tr>
     `;
     state.fixedAssets.forEach(acc => {
         const val = acc.debitBalance - acc.creditBalance;
@@ -1905,7 +1930,7 @@ function renderBalanceSheet(state = computeAccountingState()) {
         `;
     });
     assetsHtml += `
-        <tr class="bg-stone-100/80 font-extrabold text-stone-800">
+        <tr class="stmt-total">
             <td class="py-2.5 px-3">Total Fixed Assets</td>
             <td class="py-2.5 px-3 text-right tabular-nums">${formatMoney(state.totalFixedAssets)}</td>
         </tr>
@@ -1913,7 +1938,7 @@ function renderBalanceSheet(state = computeAccountingState()) {
     document.getElementById('bs-assets-tbody').innerHTML = assetsHtml;
     document.getElementById('bs-total-assets').textContent = formatMoney(state.totalAssets);
 
-    let leHtml = `<tr class="bg-stone-50 font-extrabold text-pine-800"><td colspan="2" class="py-2 px-3">Current Liabilities</td></tr>`;
+    let leHtml = `<tr class="stmt-section"><td colspan="2" class="py-2 px-3">Current Liabilities</td></tr>`;
     state.liabilities.forEach(acc => {
         const val = acc.creditBalance - acc.debitBalance;
         leHtml += `
@@ -1924,11 +1949,11 @@ function renderBalanceSheet(state = computeAccountingState()) {
         `;
     });
     leHtml += `
-        <tr class="bg-stone-100/80 font-extrabold text-stone-800">
+        <tr class="stmt-total">
             <td class="py-2.5 px-3">Total Liabilities</td>
             <td class="py-2.5 px-3 text-right tabular-nums">${formatMoney(state.totalLiabilities)}</td>
         </tr>
-        <tr class="bg-stone-50 font-extrabold text-pine-800"><td colspan="2" class="py-2 px-3 pt-4">Shareholders' Equity</td></tr>
+        <tr class="stmt-section"><td colspan="2" class="py-2 px-3 pt-4">Shareholders' Equity</td></tr>
     `;
     state.equityAccounts.forEach(acc => {
         const val = acc.creditBalance - acc.debitBalance;
@@ -1947,7 +1972,7 @@ function renderBalanceSheet(state = computeAccountingState()) {
             </td>
             <td class="py-2.5 px-3 text-right font-extrabold tabular-nums text-pine-700">${formatMoney(state.netProfit)}</td>
         </tr>
-        <tr class="bg-stone-100/80 font-extrabold text-stone-800">
+        <tr class="stmt-total">
             <td class="py-2.5 px-3">Total Shareholders' Equity</td>
             <td class="py-2.5 px-3 text-right tabular-nums">${formatMoney(state.totalEquityWithNetProfit)}</td>
         </tr>

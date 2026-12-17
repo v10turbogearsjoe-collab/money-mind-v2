@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Money Mind | Live Dashboard</title>
     <!-- Tailwind CSS -->
     <script src="assets/tailwind.js"></script>
@@ -79,32 +79,23 @@
             <button id="visitor-tab-balance" onclick="showVisitorView('balance')">Balance Sheet</button>
         </div>
 <section id="view-dashboard" class="space-y-6">
-            <!-- Welcome / Quick Action Strip -->
-            <div class=" rounded-2xl p-5 border border-pine-100 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="eyebrow">
-                            <i class="fa-solid fa-brain text-[10px]"></i> Money Mind
-                        </span>
-                        <span class="company-name-ref text-xs font-bold" style="color:#71807A">Horizon Trading & Supplies Co.</span>
-                    </div>
-                    <h2 class="text-xl font-extrabold text-stone-900 mt-1">Executive Summary & Financial Performance</h2>
-                    <p class="text-sm text-stone-600 mt-0.5">All KPIs, financial ratios, trend charts, and statements update in real time upon posting any journal entry.</p>
+            <div class="mm-hero">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="eyebrow">Money Mind · Live Dashboard</span>
+                    <span class="company-name-ref text-xs font-bold" style="color:#9DB8A9">Horizon Trading & Supplies Co.</span>
                 </div>
-                <div class="flex items-center gap-2.5 shrink-0 no-print">
-                    
-                    
-                </div>
+                <h2 class="mt-3">The books, live<br>and balanced.</h2>
+                <p>Read-only view — every number below updates in real time as entries are posted. No editing controls, nothing to break.</p>
             </div>
 
             <!-- 8 Executive KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-grid">
+            <div id="kpi-grid">
                 <!-- Populated dynamically via JS -->
             </div>
 
             <!-- Financial Health & Key Ratios Section -->
-            <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
+            <div class="mm-panel">
+                <div class="mm-panel-head">
                     <div>
                         <h3 class="text-base font-extrabold text-pine-800 flex items-center gap-2">
                             <i class="fa-solid fa-gauge-high text-pine-600"></i>
@@ -114,136 +105,107 @@
                     </div>
                     <span class="px-3 py-1 rounded-lg bg-pine-50 text-pine-800 text-xs font-bold self-start sm:self-auto">Ratio Analysis</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="ratios-grid">
+                <div id="ratios-grid" style="padding:4px 22px 22px">
                     <!-- Populated dynamically via JS -->
                 </div>
             </div>
 
-            <!-- Time-Series Trends Row (Revenues vs Expenses & Assets vs Liabilities) -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="mm-bento">
                 <!-- Revenue & Expenses Trend Over Time -->
-                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
+                <div class="mm-panel cell-wide">
+                    <div class="mm-panel-head">
                         <div>
                             <h3 class="text-base font-extrabold text-pine-800">Revenue & Expenses Trend</h3>
                             <p class="text-xs text-stone-500">Cumulative revenue vs. cumulative expenses trajectory across dates</p>
                         </div>
                         <span class="eyebrow" style="color:#71807A">Performance Trend</span>
                     </div>
-                    <div class="relative h-72 w-full">
+                    <div class="mm-chart-box tall">
                         <canvas id="revExpTrendChart"></canvas>
                     </div>
                 </div>
 
                 <!-- Assets & Liabilities Trend Over Time -->
-                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
+                <div class="mm-panel">
+                    <div class="mm-panel-head">
                         <div>
                             <h3 class="text-base font-extrabold text-pine-800">Assets & Liabilities Trend</h3>
                             <p class="text-xs text-stone-500">Balance sheet growth trajectory of total assets vs. liabilities</p>
                         </div>
                         <span class="eyebrow" style="color:#71807A">Position Trend</span>
                     </div>
-                    <div class="relative h-72 w-full">
+                    <div class="mm-chart-box">
                         <canvas id="assetsLiabTrendChart"></canvas>
                     </div>
                 </div>
-            </div>
 
-            <!-- Summary Breakdown Charts Row -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
                 <!-- Revenue vs Expenses & Net Profit Chart -->
-                <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
+                <div class="mm-panel cell-wide">
+                    <div class="mm-panel-head">
                         <div>
                             <h3 class="text-base font-extrabold text-pine-800">Revenue, Expenses & Net Profit Summary</h3>
                             <p class="text-xs text-stone-500">Operating performance comparison derived from Income Statement balances</p>
                         </div>
                         <span class="eyebrow" style="color:#71807A">Income Statement</span>
                     </div>
-                    <div class="relative h-72 w-full">
+                    <div class="mm-chart-box">
                         <canvas id="incomeChart"></canvas>
                     </div>
                 </div>
 
                 <!-- Financial Position Breakdown Chart -->
-                <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
+                <div class="mm-panel">
+                    <div class="mm-panel-head">
                         <div>
                             <h3 class="text-base font-extrabold text-pine-800">Financial Position Structure</h3>
                             <p class="text-xs text-stone-500">Assets, Liabilities & Equity distribution</p>
                         </div>
                         <span class="eyebrow" style="color:#71807A">Balance Sheet</span>
                     </div>
-                    <div class="relative h-72 w-full flex items-center justify-center">
+                    <div class="mm-chart-box">
                         <canvas id="balanceChart"></canvas>
                     </div>
                 </div>
             </div>
 
-            <!-- Recent Journal Entries Summary -->
-            <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-                <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+            <div class="mm-panel">
+                <div class="mm-panel-head">
                     <div>
-                        <h3 class="text-base font-extrabold text-pine-800">Recent Posted Journal Entries</h3>
-                        <p class="text-xs text-stone-500">Latest 5 transactions posted to the General Ledger</p>
+                        <div class="mm-panel-title">Recent Activity</div>
+                        <p class="mm-panel-sub">Latest 5 transactions posted to the General Ledger</p>
                     </div>
-                    
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-stone-50 text-stone-600 font-bold border-b border-stone-200">
-                            <tr>
-                                <th class="py-3 px-4">Entry #</th>
-                                <th class="py-3 px-4">Date</th>
-                                <th class="py-3 px-4">Description</th>
-                                <th class="py-3 px-4">Accounts Involved</th>
-                                <th class="py-3 px-4 text-right">Total Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dashboard-recent-entries" class="divide-y divide-stone-100">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
+                <div id="dashboard-recent-entries" class="mm-timeline"></div>
             </div>
         </section>
 <section id="view-income" class="hidden space-y-6">
-            <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-pine-100 shadow-md overflow-hidden">
-                <div class=" text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="company-name-ref text-xs font-extrabold uppercase tracking-wider text-pine-300">Horizon Trading & Supplies Co.</span>
-                            <span id="is-mode-badge" class="px-2 py-0.5 rounded-md bg-white/15 text-[11px] font-bold text-brass-300 border border-white/15">Multi-Step Format</span>
-                        </div>
-                        <h2 id="is-report-title" class="text-2xl font-extrabold mt-1">Multi-Step Income Statement (Profit & Loss)</h2>
-                        <p id="is-report-subtitle" class="text-xs text-stone-300 mt-1">Separates Gross Profit (Sales − Cost of Goods Sold) from Operating Expenses to show core trading margin</p>
-                    </div>
-                    <div class="text-right bg-white/10 px-4 py-2.5 rounded-xl border border-white/15 shrink-0">
-                        <div class="text-xs text-pine-200 font-semibold">Net Income / (Loss)</div>
-                        <div id="is-header-net-profit" class="text-2xl font-extrabold text-pine-400 tabular-nums">0.00</div>
+            <div class="mm-doc" style="max-width:880px;margin:0 auto">
+                <div class="mm-doc-head">
+                    <span class="company-name-ref">Horizon Trading & Supplies Co.</span>
+                    <h2 id="is-report-title">Multi-Step Income Statement (Profit & Loss)</h2>
+                    <p id="is-report-subtitle">Separates Gross Profit (Sales − Cost of Goods Sold) from Operating Expenses to show core trading margin</p>
+                    <div class="mt-4 flex items-center justify-center gap-3 flex-wrap">
+                        <span id="is-mode-badge" class="px-3 py-1 rounded-full bg-pine-50 text-[11px] font-extrabold text-pine-800 border border-pine-200">Multi-Step Format</span>
+                        <span class="text-xs font-bold" style="color:#71807A">Net Income / (Loss)</span>
+                        <span id="is-header-net-profit" class="text-2xl font-extrabold tabular-nums" style="letter-spacing:-.03em">0.00</span>
                     </div>
                 </div>
-
-                <div class="p-6">
+                <div class="mm-doc-body">
                     <table class="w-full text-sm text-left">
-                        <thead class="bg-stone-50 text-stone-600 font-bold border-b-2 border-stone-200">
-                            <tr>
-                                <th class="py-3 px-4">Line Item</th>
-                                <th class="py-3 px-4 text-right w-40">Amount ($)</th>
-                                <th class="py-3 px-4 text-right w-28">% of Sales</th>
-                            </tr>
-                        </thead>
-                        <tbody id="income-statement-tbody" class="divide-y divide-stone-100">
-                            <!-- Populated dynamically -->
-                        </tbody>
+                        <thead><tr>
+                            <th class="py-3 px-4">Line Item</th>
+                            <th class="py-3 px-4 text-right w-40">Amount ($)</th>
+                            <th class="py-3 px-4 text-right w-28">% of Sales</th>
+                        </tr></thead>
+                        <tbody id="income-statement-tbody"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 <section id="view-balance" class="hidden space-y-6">
             <!-- Report Header for Balance Sheet -->
-            <div class="bg-white rounded-2xl px-6 py-4 border border-stone-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="mm-doc-head" style="background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow-card)">
                 <div>
                     <span class="company-name-ref text-xs font-extrabold text-pine-700 block">Horizon Trading & Supplies Co.</span>
                     <h2 class="text-xl font-extrabold text-pine-800">Statement of Financial Position (Balance Sheet)</h2>
@@ -259,8 +221,8 @@
             <!-- Side-by-Side Balance Sheet -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Left Side: Assets -->
-                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="bg-pine-800 text-white px-6 py-4 flex items-center justify-between">
+                <div class="mm-doc flex flex-col">
+                    <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(150deg,#0D3B2C,#06231B);color:#F7F4EE">
                         <h3 class="text-lg font-extrabold flex items-center gap-2">
                             <i class="fa-solid fa-vault text-pine-300"></i>
                             <span>Assets</span>
@@ -274,15 +236,15 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="bg-pine-50 px-6 py-4 border-t-2 border-pine-800 flex items-center justify-between font-extrabold text-pine-900 text-base">
+                    <div class="px-6 py-4 flex items-center justify-between font-extrabold text-base" style="border-top:3px double var(--ink);background:var(--paper)">
                         <span>Total Assets</span>
                         <span id="bs-total-assets" class="tabular-nums text-lg">0.00</span>
                     </div>
                 </div>
 
                 <!-- Right Side: Liabilities & Equity -->
-                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="bg-pine-700 text-white px-6 py-4 flex items-center justify-between">
+                <div class="mm-doc flex flex-col">
+                    <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(150deg,#14503B,#0A2E23);color:#F7F4EE">
                         <h3 class="text-lg font-extrabold flex items-center gap-2">
                             <i class="fa-solid fa-landmark text-pine-300"></i>
                             <span>Liabilities & Shareholders' Equity</span>
@@ -296,7 +258,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="bg-pine-50 px-6 py-4 border-t-2 border-pine-700 flex items-center justify-between font-extrabold text-pine-900 text-base">
+                    <div class="px-6 py-4 flex items-center justify-between font-extrabold text-base" style="border-top:3px double var(--ink);background:var(--paper)">
                         <span>Total Liabilities & Equity</span>
                         <span id="bs-total-liab-equity" class="tabular-nums text-lg">0.00</span>
                     </div>
