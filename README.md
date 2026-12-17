@@ -46,6 +46,14 @@ offline banner). Identity lives in `assets/design.css`; motion/shell behaviour i
 Dark mode intentionally not added: the Tailwind utility classes in templates would need a full audit
 to avoid breaking print and statement contrast.
 
+## v2.4 liquid glass overhaul (2026-12-17)
+Every surface converted to a liquid-glass material system in `assets/design.css` (appended layer):
+deep ledger-green ambient backdrop with slow aurora + ledger ruling; translucent paper/ink glass
+tints, backdrop blur + saturation, specular edges, hover sheen, glass buttons/inputs/modals/toasts/
+auth/visitor/legal. `@supports` fallback keeps near-solid surfaces without backdrop-filter;
+`@media print` disables glass entirely (solid paper/ink). Logo, folio numbering, logic, rules,
+auth, QR and honeypot unchanged.
+
 ## Honeypot (decoy traps)
 Added 2026-12-17. Fake bait lives at `honeypot/bait` (publicly readable, contains no real
 data: a decoy invite code, a fake legacy admin email, a disabled-looking fake key). The real
