@@ -127,6 +127,75 @@
     }
   }
 
+  /* ===== Honeypot (decoy traps; grants NO access, real app never uses this data) =====
+     Fake bait at honeypot/bait is publicly readable and contains a decoy invite code.
+     Using that code, or writing to guessed root paths (admin/config/backup), trips a
+     create-only, size-capped trap record. Only the company admin can read traps and
+     gets a warning banner. Trap records live under honeypot/ only — never under
+     company/members, so they cannot satisfy any data-access rule. */
+  const HP_CODE = 'MM-LEGACY-7F3K9'; // decoy only; not a real credential
+  const hpSeed = () => db.ref('honeypot/bait').once('value').then(s => {
+    if (s.exists()) return;
+    return db.ref('honeypot/bait').set({
+      inviteCode: HP_CODE, adminEmail: 'admin@moneymind-legacy.example',
+      apiKey: 'mm_legacy_disabled_00000000', exportUrl: 'https://example.invalid/legacy-export.json',
+      note: 'Legacy config - migrated, do not use', updatedAt: Date.now()
+    });
+  }).catch(() => {});
+  const hpTripped = (slot, u) => {
+    db.ref('honeypot/alerts/' + slot).set({ path: slot, at: Date.now(), by: u ? u.uid : 'anon' }).catch(() => {});
+  };
+  function hpWatch() {
+    const traps = new Map(); // id -> {label, at, ref}
+    const dismissed = () => { try { return JSON.parse(localStorage.getItem('mm_hp_dismissed') || '[]'); } catch (e) { return []; } };
+    function render() {
+      let b = $('mm-honeypot');
+      const live = [...traps.entries()].filter(([id]) => !dismissed().includes(id));
+      if (!live.length) { if (b) b.remove(); return; }
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'mm-honeypot'; b.className = 'no-print'; b.setAttribute('role', 'alert');
+        b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:120;background:#7f1d1d;color:#fff;border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.5;box-shadow:0 12px 32px rgba(0,0,0,.35)';
+        document.body.appendChild(b);
+      }
+      b.textContent = '';
+      const title = document.createElement('strong');
+      title.textContent = 'Security alert: honeypot triggered. ';
+      b.appendChild(title);
+      b.appendChild(document.createTextNode(
+        live.map(([, t]) => t.label + (t.at ? ' (' + new Date(t.at).toLocaleString() + ')' : '')).join('; ') +
+        '. Someone touched decoy data that no real user should ever see. They got NO access to your books. ' +
+        'Recommended: rotate the invite code, check company members, and change your password if anything looks off. '));
+      const mkBtn = (label, fn) => {
+        const btn = document.createElement('button');
+        btn.textContent = label;
+        btn.style.cssText = 'margin:6px 6px 0 0;background:#fff;color:#7f1d1d;border:0;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer';
+        btn.onclick = fn; b.appendChild(btn);
+      };
+      mkBtn('Dismiss', () => {
+        localStorage.setItem('mm_hp_dismissed', JSON.stringify([...dismissed(), ...live.map(([id]) => id)]));
+        render();
+      });
+      mkBtn('Clear traps', () => { live.forEach(([, t]) => t.ref.remove().catch(() => {})); });
+    }
+    const watch = (path, label, fmt) => db.ref(path).on('value', s => {
+      const v = s.val();
+      if (v && typeof v === 'object' && fmt === 'list') {
+        Object.entries(v).forEach(([k, rec]) => traps.set(path + '/' + k,
+          { label: label + ' (' + ((rec && rec.email) || k) + ')', at: rec && rec.at, ref: db.ref(path + '/' + k) }));
+      } else if (v) {
+        traps.set(path, { label, at: (v && v.at) || null, ref: db.ref(path) });
+      } else {
+        [...traps.keys()].filter(id => id === path || id.startsWith(path + '/')).forEach(id => traps.delete(id));
+      }
+      render();
+    }, () => {}); // permission denied = not the admin; stay silent
+    watch('honeypot/alerts', 'decoy alert', 'list');
+    watch('honeypot/trapMembers', 'decoy invite code used', 'list');
+    ['admin', 'config', 'backup'].forEach(p => watch(p, 'write to guessed path /' + p, 'one'));
+  }
+  /* ===== end honeypot ===== */
+
   // Company edition: first account to register becomes admin; everyone else needs the admin's invite code.
   async function join(u) {
     const mem = db.ref('company/members/' + u.uid), adm = db.ref('company/admin');
@@ -141,6 +210,11 @@
       return 'admin';
     }
     const c = (sessionStorage.getItem('mm_code') || '').trim().toUpperCase();
+    if (c === HP_CODE) { // decoy code from the honeypot bait: record the trap, grant nothing
+      db.ref('honeypot/trapMembers/' + u.uid).set({ role: 'trap', code: c, email: u.email, at: Date.now() }).catch(() => {});
+      hpTripped('invite', u);
+      throw new Error('Invalid invite code.');
+    }
     if (!c) throw new Error('This workspace is invite-only. Ask your admin for the invite code, then create your account with it.');
     try { await mem.set({ role: 'member', email: u.email, code: c, at: Date.now() }); }
     catch (e) { throw new Error('Invalid invite code.'); }
@@ -181,6 +255,7 @@
     sessionStorage.removeItem('mm_code');
     ref = db.ref(ED === 'company' ? 'company/data' : 'users/' + u.uid + '/data');
     bar(u, role);
+    hpSeed(); hpWatch(); // honeypot: seed decoy bait if absent; admin sees trap alerts
 
     if (isDash) { // read-only live view of the signed-in user's own books
       ref.on('value', s => {

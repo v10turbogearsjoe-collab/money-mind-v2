@@ -38,6 +38,281 @@
         ".write": "auth != null && auth.token.email_verified === true && ((newData.exists() && newData.child('owner').val() === auth.uid && (!data.exists() || data.child('owner').val() === auth.uid)) || (!newData.exists() && data.child('owner').val() === auth.uid))",
         ".validate": "newData.hasChildren(['owner', 'expiresAt', 'updatedAt'])"
       }
+    },
+    "honeypot": {
+      "bait": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (!data.exists() || root.child('company/admin').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['inviteCode', 'adminEmail', 'note'])",
+        "inviteCode": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        },
+        "adminEmail": {
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        },
+        "apiKey": {
+          ".validate": "newData.isString() && newData.val().length <= 64"
+        },
+        "exportUrl": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "note": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "alerts": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid",
+        "invite": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+          ".validate": "newData.hasChildren(['path', 'at']) && newData.child('path').isString() && newData.child('path').val().length <= 64 && newData.child('at').isNumber() && newData.child('at').val() <= now + 3600000",
+          "path": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "admin": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+          ".validate": "newData.hasChildren(['path', 'at']) && newData.child('path').isString() && newData.child('path').val().length <= 64 && newData.child('at').isNumber() && newData.child('at').val() <= now + 3600000",
+          "path": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "config": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+          ".validate": "newData.hasChildren(['path', 'at']) && newData.child('path').isString() && newData.child('path').val().length <= 64 && newData.child('at').isNumber() && newData.child('at').val() <= now + 3600000",
+          "path": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "backup": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+          ".validate": "newData.hasChildren(['path', 'at']) && newData.child('path').isString() && newData.child('path').val().length <= 64 && newData.child('at').isNumber() && newData.child('at').val() <= now + 3600000",
+          "path": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "export": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+          ".validate": "newData.hasChildren(['path', 'at']) && newData.child('path').isString() && newData.child('path').val().length <= 64 && newData.child('at').isNumber() && newData.child('at').val() <= now + 3600000",
+          "path": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "trapMembers": {
+        ".read": "auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid",
+        "$uid": {
+          ".read": "auth != null && auth.token.email_verified === true && (auth.uid === $uid || root.child('company/admin').val() === auth.uid)",
+          ".write": "auth != null && auth.token.email_verified === true && ((auth.uid === $uid && !data.exists() && newData.child('role').val() === 'trap' && newData.child('code').val() === 'MM-LEGACY-7F3K9') || (root.child('company/admin').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['role', 'code', 'at'])",
+          "role": {
+            ".validate": "newData.val() === 'trap'"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().length <= 32"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "admin": {
+      ".read": "auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid",
+      ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+      ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean() || newData.hasChildren()",
+      "username": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "password": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "email": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "apiKey": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "token": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "secret": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "role": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "admin": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "code": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "value": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "data": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "name": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "inviteCode": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "config": {
+      ".read": "auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid",
+      ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+      ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean() || newData.hasChildren()",
+      "username": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "password": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "email": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "apiKey": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "token": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "secret": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "role": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "admin": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "code": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "value": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "data": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "name": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "inviteCode": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "backup": {
+      ".read": "auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid",
+      ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email_verified === true && root.child('company/admin').val() === auth.uid && !newData.exists())",
+      ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean() || newData.hasChildren()",
+      "username": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "password": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "email": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "apiKey": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "token": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "secret": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "role": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "admin": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "code": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "value": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "data": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "name": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "inviteCode": {
+        ".validate": "(newData.isString() && newData.val().length <= 256) || newData.isNumber() || newData.isBoolean()"
+      },
+      "$other": {
+        ".validate": false
+      }
     }
   }
 }

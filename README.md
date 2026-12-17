@@ -45,3 +45,24 @@ staggered entrances), and all 7 UI states (empty / loading skeleton / error / su
 offline banner). Identity lives in `assets/design.css`; motion/shell behaviour in `assets/motion.js`.
 Dark mode intentionally not added: the Tailwind utility classes in templates would need a full audit
 to avoid breaking print and statement contrast.
+
+## Honeypot (decoy traps)
+Added 2026-12-17. Fake bait lives at `honeypot/bait` (publicly readable, contains no real
+data: a decoy invite code, a fake legacy admin email, a disabled-looking fake key). The real
+app never reads it; a signed-in session seeds it once if absent. Detection is write-based,
+because RTDB rules cannot log or alert on reads and there is no backend:
+- Using the decoy invite code records `honeypot/trapMembers/<uid>` + `honeypot/alerts/invite`
+  and is rejected like any invalid code. Trap records are deliberately NOT under
+  `company/members` (the `company/data` rule checks member existence), so they grant zero access.
+- Writing to guessed root paths `admin`, `config`, or `backup` is allowed create-only,
+  shape/size-capped (whitelisted keys, primitive values ≤256 chars), and cannot be overwritten
+  or deleted except by the company admin.
+- `honeypot/alerts/*` slots are likewise create-only and size-capped; only the company admin
+  can read traps, and the app shows the admin a red security banner (dismissible per trap,
+  or clear traps) with what was touched and when.
+Limits: reads of the bait cannot be detected without a backend; the alert appears only when
+the admin next opens the app; a trap proves someone probed, not that they got in (they didn't —
+traps grant nothing). No fake keys are planted in the repo/page source (secret scanners).
+**Publishing `database.rules.json` in the Firebase console is still required** for any of this
+to take effect (user signs in; Muse publishes with him). Until then the client code is inert:
+seeding/trap writes simply fail silently and normal use is unaffected.
