@@ -425,7 +425,7 @@ function renderDashboard(state = computeAccountingState()) {
     const kpiSpans = ['kpi-wide', '', 'kpi-hero', '', '', '', 'kpi-wide', 'kpi-wide'];
     document.getElementById('kpi-grid').innerHTML = kpis.map((kpi, i) => `
         <div class="mm-kpi ${kpiSpans[i] || ''} ${String(kpi.value).trim().startsWith('-') ? 'is-negative' : ''}" style="--kpi-accent:${kpi.accent};--d:${i}">
-            <div class="mm-kpi-label"><i class="fa-solid ${kpi.icon}"></i><span>${kpi.title}</span></div>
+            <div class="mm-kpi-label"><span class="mm-kpi-folio">№ ${String(i+1).padStart(2,'0')}</span><span>${kpi.title}</span></div>
             <div class="mm-kpi-value">${kpi.value}</div>
             <p class="mm-kpi-sub">${kpi.sub}</p>
         </div>
@@ -509,7 +509,7 @@ function renderDashboard(state = computeAccountingState()) {
     ];
 
     document.getElementById('ratios-grid').innerHTML = ratios.map((r, i) => `
-        <div class="mm-ratio" style="--d:${i}">
+        <div class="mm-ratio mm-ratio-row" style="--d:${i}">
             <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="eyebrow" style="color:#55655C">${r.title}</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${r.badge.cls}">${r.badge.text}</span>
@@ -528,7 +528,7 @@ function renderDashboard(state = computeAccountingState()) {
         return `<div class="mm-date-chip"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('en-US', { month: 'short' })} ${String(dt.getFullYear()).slice(2)}</span></div>`;
     };
     if (recent.length === 0) {
-        recentBody.innerHTML = `<div class="mm-empty"><div class="mm-empty-icon"><i class="fa-solid fa-book-open"></i></div><div class="mm-empty-title">No entries yet</div><p class="mm-empty-sub">Posted journal entries will appear here, newest first.</p></div>`;
+        recentBody.innerHTML = `<div class="mm-empty"><div class="mm-empty-mark"><svg class="mm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg></div><div class="mm-empty-title">No entries yet</div><p class="mm-empty-sub">Posted journal entries will appear here, newest first.</p></div>`;
     } else {
         recentBody.innerHTML = recent.map((ent, i) => {
             const total = ent.lines.reduce((sum, l) => sum + (Number(l.debit) || 0), 0);
@@ -568,6 +568,34 @@ function renderDashboardCharts(state) {
         bodyFont: { weight: '700', size: 12.5 }, padding: 12, cornerRadius: 11,
         displayColors: false, caretSize: 6
     };
+    // Direct series labels at line ends / doughnut arcs — no legend boxes.
+    if (!Chart.registry.plugins.get('mmDirectLabels')) Chart.register({
+        id: 'mmDirectLabels',
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            ctx.save(); ctx.font = '800 11px Inter, sans-serif'; ctx.textBaseline = 'middle';
+            if (chart.config.type === 'line') {
+                chart.data.datasets.forEach((ds, di) => {
+                    const pts = chart.getDatasetMeta(di).data;
+                    if (!pts.length) return;
+                    const last = pts[pts.length - 1];
+                    ctx.fillStyle = ds.borderColor; ctx.textAlign = 'left';
+                    ctx.fillText(ds.label.replace('Cumulative ', ''), last.x + 10, last.y);
+                });
+            } else if (chart.config.type === 'doughnut') {
+                const meta = chart.getDatasetMeta(0);
+                chart.data.labels.forEach((label, i) => {
+                    const arc = meta.data[i]; if (!arc) return;
+                    const mid = (arc.startAngle + arc.endAngle) / 2, r = arc.outerRadius + 14;
+                    const x = arc.x + Math.cos(mid) * r, y = arc.y + Math.sin(mid) * r;
+                    ctx.fillStyle = '#3D4A44';
+                    ctx.textAlign = Math.cos(mid) >= 0 ? 'left' : 'right';
+                    ctx.fillText(label.replace(' & Retained Profit', ''), x, y);
+                });
+            }
+            ctx.restore();
+        }
+    });
     const drawIn = { duration: 850, easing: 'easeOutQuart', delay: (c) => c.datasetIndex * 140 };
 
     // 1. Revenue & Expenses Time-Series Line Chart
@@ -608,11 +636,9 @@ function renderDashboardCharts(state) {
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             animation: drawIn,
+            layout: { padding: { right: 118, top: 6 } },
             plugins: {
-                legend: {
-                    position: 'top',
-                    labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } }
-                },
+                legend: { display: false },
                 tooltip: {
                     ...tooltipStyle,
                     callbacks: {
@@ -665,11 +691,9 @@ function renderDashboardCharts(state) {
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             animation: drawIn,
+            layout: { padding: { right: 118, top: 6 } },
             plugins: {
-                legend: {
-                    position: 'top',
-                    labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } }
-                },
+                legend: { display: false },
                 tooltip: {
                     ...tooltipStyle,
                     callbacks: {
@@ -762,10 +786,7 @@ function renderDashboardCharts(state) {
             maintainAspectRatio: false,
             cutout: '68%', hoverOffset: 10,
             plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { boxWidth: 12, padding: 14, font: { size: 11, weight: 'bold' } }
-                },
+                legend: { display: false },
                 tooltip: {
                     ...tooltipStyle,
                     callbacks: {
@@ -1189,11 +1210,11 @@ function renderLiveDashboard() {
     const state = computeAccountingState();
     const badge = document.getElementById('global-balance-badge');
     if (state.isSystemBalanced) {
-        badge.className = 'mm-pill'; badge.style.color = '#A7D7BC';
-        badge.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>System 100% Balanced</span>`;
+        badge.className = 'mm-stamp is-balanced'; badge.style.color = '';
+        badge.innerHTML = `<span>Balanced · 100%</span>`;
     } else {
-        badge.className = 'mm-pill'; badge.style.color = '#F0B4A4';
-        badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>Balance Discrepancy!</span>`;
+        badge.className = 'mm-stamp is-off'; badge.style.color = '';
+        badge.innerHTML = `<span>Discrepancy</span>`;
     }
     renderDashboard(state);
     renderIncomeStatement(state);

@@ -57,7 +57,7 @@
   function syncTitle(tab) {
     var t = document.getElementById('mm-view-title');
     var s = document.getElementById('mm-view-sub');
-    if (t && TITLES[tab]) { t.textContent = TITLES[tab][0]; s.textContent = TITLES[tab][1]; }
+    if (t && TITLES[tab]) { t.textContent = TITLES[tab][0]; s.textContent = TITLES[tab][1]; var f = document.getElementById('mm-view-folio'); var order = ['dashboard','journal','ledger','trial','income','balance','accounts']; if (f) f.textContent = 'Folio ' + String(order.indexOf(tab) + 1).padStart(2, '0'); }
   }
 
   /* ---------- Segmented control indicator ---------- */
@@ -232,7 +232,7 @@
   function watchKpis() {
     var grid = document.getElementById('kpi-grid');
     if (!grid) return;
-    if (!grid.children.length) grid.innerHTML = '<div class="mm-skeleton"></div>'.repeat(4);
+    if (!grid.children.length) grid.innerHTML = '<div class="mm-skeleton mm-skeleton-mark"><svg class="mm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg></div>' + '<div class="mm-skeleton"></div>'.repeat(3);
     var obs = new MutationObserver(function () {
       if (counting) return;
       grid.querySelectorAll('.mm-kpi-value').forEach(countUp);

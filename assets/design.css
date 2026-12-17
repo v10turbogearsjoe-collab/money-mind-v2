@@ -586,3 +586,141 @@ footer{border-top:1px solid var(--line)}
 .mm-toast-undo{margin-left:6px;background:rgba(247,244,238,.16);border:1px solid rgba(247,244,238,.35);
   color:#F7F4EE;font-weight:800;font-size:12.5px;padding:6px 14px;border-radius:99px;flex-shrink:0}
 .mm-toast-undo:hover{background:rgba(247,244,238,.3)}
+
+/* ================= Identity pass — Ledger M + de-slop =================
+   Signature motif: accounting-paper ruling (faint hairlines + brass
+   margin rule), folio numbering, stamped balance badge. Flat ink
+   surfaces; glass only on dock / topbar / action sheet. */
+
+/* Logo mark (inline SVG, master: assets/logo.svg) */
+.mm-mark{width:100%;height:100%;display:block}
+.mm-mark-sm{width:22px;height:22px;flex-shrink:0}
+.mm-mark-lg{width:84px;height:84px}
+.mm-logo-mark{background:transparent!important;box-shadow:none!important;border-radius:0;padding:0}
+.mm-logo-mark .mm-mark{filter:drop-shadow(0 1px 1px rgba(6,35,27,.45)) drop-shadow(0 10px 16px rgba(6,35,27,.35))}
+.mm-footer-word{font-family:'MM Serif',Georgia,serif;font-weight:700;font-size:14px;color:var(--pine)}
+.mm-dash-foot{display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;color:var(--ink-3);font-weight:600}
+.mm-expired-mark{width:64px;height:64px;margin:0 auto 16px}
+.mm-legal-brand{display:flex;align-items:center;gap:14px}
+.mm-legal-brand .mm-mark{width:48px;height:48px}
+.mm-legal-word{font-family:'MM Serif',Georgia,serif;font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+
+/* Ledger ruling motif */
+.mm-ruled-dark{
+  background-color:var(--pine-ink);
+  background-image:linear-gradient(rgba(247,244,238,.055) 1px,transparent 1px);
+  background-size:100% 30px;
+}
+.mm-hero{background:var(--pine-ink)} /* flat, ruled via .mm-ruled-dark */
+.mm-hero::before{content:"";position:absolute;top:0;bottom:0;left:20px;width:1px;background:rgba(185,138,47,.55);pointer-events:none}
+.mm-doc{background-image:linear-gradient(rgba(20,32,28,.022) 1px,transparent 1px);background-size:100% 30px}
+.mm-doc-head{position:relative}
+.mm-doc-head::before{content:"";position:absolute;top:0;bottom:0;left:18px;width:1px;background:rgba(185,138,47,.5)}
+.mm-sidebar{background:var(--pine-ink)}
+.mm-sheet-head{background:var(--pine-ink)}
+.mm-kpi.kpi-hero{background:var(--pine-ink)}
+@media(hover:hover) and (pointer:fine){
+  .mm-kpi.kpi-hero:hover{background-color:var(--pine-ink);
+    background-image:radial-gradient(300px circle at var(--mx) var(--my),rgba(217,180,95,.14),transparent 65%)}
+}
+
+/* Wordmark + folio numbering */
+.mm-wordmark{font-family:'MM Serif',Georgia,serif;font-size:23px;font-weight:700;letter-spacing:-.01em}
+.mm-nav-no{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#7E9A8B;width:20px;flex-shrink:0}
+.tab-btn.active .mm-nav-no{color:var(--brass)}
+.mm-view-folio{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7C5A1D}
+.mm-folio-no{font-family:'MM Serif',Georgia,serif;font-size:19px;font-weight:700;color:var(--brass);line-height:1}
+@media(max-width:1023px){.mm-nav-no{display:none}.mm-view-folio{display:none}}
+
+/* Stamped balance badge */
+.mm-stamp{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  padding:8px 16px;border:2px solid currentColor;border-radius:6px;
+  transform:rotate(-2deg);background:transparent;white-space:nowrap;
+}
+.mm-stamp.is-balanced{color:#7FBF9E}
+.mm-stamp.is-off{color:#E08A74;transform:rotate(1.5deg)}
+.mm-side-foot #global-balance-badge{width:100%}
+.mm-dash-header .mm-stamp{font-size:10.5px;padding:6px 12px}
+
+/* KPI tiles — paper, hairline frame, folio; hero stays dark */
+.mm-kpi{background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 1px rgba(20,32,28,.08)}
+.mm-kpi::before{display:none}
+.mm-kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-card)}
+.mm-kpi.kpi-hero{border-radius:10px;background-color:var(--pine-ink);
+  background-image:linear-gradient(rgba(247,244,238,.055) 1px,transparent 1px);background-size:100% 30px}
+.mm-kpi-folio{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;color:#7C5A1D;letter-spacing:.05em}
+.mm-kpi.kpi-hero .mm-kpi-folio{color:#D9B45F}
+
+/* Ratio strip — ruled table rows, not cards */
+#ratios-grid{gap:0;border-top:1.5px solid var(--ink)}
+.mm-ratio{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 14px;box-shadow:none}
+.mm-ratio:hover{transform:none;box-shadow:none;background:#FBF8F1}
+@media(max-width:1023px){
+  #ratios-grid{border-top:0}
+  .mm-ratio{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+}
+
+/* Buttons — 10px radius, brass underline accent on primary hover */
+.mm-btn,.mm-hero-primary,.mm-hero-ghost,.mm-empty-btn,.mm-auth-btn,.mm-auth-btn-ghost{border-radius:10px}
+.mm-btn-primary,.mm-empty-btn,.mm-auth-btn{box-shadow:inset 0 -3px 0 rgba(185,138,47,0);transition:transform .14s var(--ease-out),background-color .18s,box-shadow .2s}
+.mm-btn-primary:hover,.mm-empty-btn:hover,.mm-auth-btn:hover{box-shadow:inset 0 -3px 0 var(--brass)}
+#submit-entry-btn{border-radius:10px!important;box-shadow:inset 0 -3px 0 rgba(185,138,47,0),0 1px 2px rgba(6,35,27,.3)!important}
+#submit-entry-btn:hover:not(:disabled){box-shadow:inset 0 -3px 0 var(--brass),0 1px 2px rgba(6,35,27,.3)!important}
+
+/* Empty states — logo watermark + serif headline */
+.mm-empty{position:relative;overflow:hidden}
+.mm-empty-mark{width:58px;height:58px;margin:0 auto 16px;opacity:.92}
+.mm-empty-mark .mm-mark{filter:drop-shadow(0 1px 1px rgba(20,32,28,.18)) drop-shadow(0 12px 18px rgba(20,32,28,.22))}
+.mm-empty-title{font-family:'MM Serif',Georgia,serif;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.mm-skeleton-mark{display:flex;align-items:center;justify-content:center}
+.mm-skeleton-mark .mm-mark{width:44px;height:44px;opacity:.55;animation:mm-mark-pulse 1.6s ease-in-out infinite}
+.mm-mark-pulse{width:56px;height:56px;animation:mm-mark-pulse 1.6s ease-in-out infinite}
+@keyframes mm-mark-pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
+
+/* Auth — split composition (desktop), stacked (mobile) */
+.mm-auth-split{display:grid;grid-template-columns:340px minmax(0,408px);border-radius:18px;overflow:hidden;
+  box-shadow:0 2px 4px rgba(0,0,0,.35),0 46px 84px -34px rgba(0,0,0,.7);animation:mm-modal-in .46s var(--ease-spring) both;max-width:100%}
+.mm-auth-aside{position:relative;color:#F7F4EE;padding:42px 36px;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.mm-auth-aside::before{content:"";position:absolute;top:0;bottom:0;left:20px;width:1px;background:rgba(185,138,47,.55)}
+.mm-auth-word{font-family:'MM Serif',Georgia,serif;font-size:34px;font-weight:700;letter-spacing:-.01em;margin-top:24px;line-height:1.05}
+.mm-auth-est{font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#D9B45F;margin-top:9px}
+.mm-auth-line{font-family:'MM Serif',Georgia,serif;font-size:17px;line-height:1.55;color:#C9D6CB;margin-top:auto;padding-top:44px}
+.mm-auth-folio{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;color:#7E9A8B;margin-top:18px}
+.mm-auth-split .mm-auth-card{border-radius:0;box-shadow:none;animation:none;max-width:none;display:flex;flex-direction:column;justify-content:center}
+.mm-auth-lockup{display:none;align-items:center;gap:13px;margin-bottom:8px}
+.mm-auth-lockup .mm-mark{width:46px;height:46px}
+.mm-auth-lockup-word{font-family:'MM Serif',Georgia,serif;font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+.mm-auth-card{background-image:linear-gradient(rgba(20,32,28,.022) 1px,transparent 1px);background-size:100% 30px;background-color:var(--paper)}
+@media(max-width:760px){
+  .mm-auth-split{grid-template-columns:1fr;width:100%;max-width:408px}
+  .mm-auth-aside{display:none}
+  .mm-auth-lockup{display:flex}
+  .mm-auth-split .mm-auth-card{border-radius:18px}
+}
+
+/* De-glass non-nav surfaces; glass stays dock/topbar/action sheet */
+#mm-userbar{background:var(--pine-ink);border-radius:12px}
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #mm-userbar{background:var(--pine-ink);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .mm-dash-header{background:var(--pine-ink)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #qr-modal,#confirm-modal{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+.mm-dash-header{background:var(--pine-ink)!important}
+#qr-modal,#confirm-modal{background:rgba(6,35,27,.62)!important}
+#qr-modal>div,#confirm-modal>div{border-radius:14px!important}
+.mm-panel{border-radius:12px}
+.bg-white.rounded-2xl{border-radius:12px!important}
+.mm-sheet{border-radius:14px!important}
+.mm-entry-card,.mm-acc-card{border-radius:10px}
+.mm-auth-btn,.mm-auth-btn-ghost,.mm-field{border-radius:10px}
+
+@media print{
+  .mm-hero::before,.mm-doc-head::before{display:none}
+  .mm-stamp{transform:none;color:#000}
+  .mm-kpi{background:#fff}
+}
+/* Ledger M mark: hairline so the green square reads on paper surfaces too */
+.mm-mark{border-radius:22%;box-shadow:inset 0 0 0 1px rgba(20,32,28,.14)}
+.mm-logo-mark .mm-mark{box-shadow:inset 0 0 0 1px rgba(20,32,28,.14)}

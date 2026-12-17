@@ -59,9 +59,9 @@
 
   function login() {
     const co = ED === 'company';
-    view(`<form id="mm-f" class="mm-auth-card space-y-3">
-      <div class="mm-auth-logo"><i class="fa-solid fa-scale-balanced"></i></div>
-      <div class="eyebrow">Money Mind</div>
+    view(`<div class="mm-auth-split"><aside class="mm-auth-aside mm-ruled-dark"><svg class="mm-mark mm-mark-lg" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><div class="mm-auth-word">Money Mind</div><div class="mm-auth-est">Ledger · Est. 2026</div><p class="mm-auth-line">Every debit has its credit.<br>Every book, balanced.</p><div class="mm-auth-folio">Dr&nbsp;&nbsp;·&nbsp;&nbsp;Cr&nbsp;&nbsp;·&nbsp;&nbsp;№ 01</div></aside>
+    <form id="mm-f" class="mm-auth-card space-y-3">
+      <div class="mm-auth-lockup"><svg class="mm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><div><div class="mm-auth-lockup-word">Money Mind</div><div class="eyebrow">Ledger · Est. 2026</div></div></div>
       <h2 class="mm-auth-title">${co ? 'Company workspace' : 'Welcome back'}</h2>
       <p class="mm-auth-sub">${co ? 'Staff login only. New staff need the admin invite code.' : 'Sign in to your private books.'}</p>
       <input id="mm-e" type="email" required autocomplete="email" placeholder="Email" class="${inp}">
@@ -72,7 +72,7 @@
       <button class="mm-auth-btn">Sign in</button>
       <button type="button" id="mm-s" class="mm-auth-btn-ghost">Create account</button>
       <button type="button" id="mm-r" class="mm-auth-link">Forgot password?</button>
-    </form>`);
+    </form></div>`);
     $('mm-m').textContent = note; note = '';
     const creds = () => { if (co) sessionStorage.setItem('mm_code', $('mm-c').value.trim()); return [$('mm-e').value.trim(), $('mm-p').value]; };
     const fail = e => {
@@ -316,16 +316,16 @@
     }, lock);
   }
   function verifyView(u) {
-    view(`<div class="mm-auth-card space-y-3">
-      <div class="mm-auth-logo"><i class="fa-solid fa-envelope-open-text"></i></div>
-      <div class="eyebrow">One more step</div>
+    view(`<div class="mm-auth-split"><aside class="mm-auth-aside mm-ruled-dark"><svg class="mm-mark mm-mark-lg" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><div class="mm-auth-word">Money Mind</div><div class="mm-auth-est">Ledger · Est. 2026</div><p class="mm-auth-line">Every debit has its credit.<br>Every book, balanced.</p><div class="mm-auth-folio">Dr&nbsp;&nbsp;·&nbsp;&nbsp;Cr&nbsp;&nbsp;·&nbsp;&nbsp;№ 01</div></aside>
+    <div class="mm-auth-card space-y-3">
+      <div class="mm-auth-lockup"><svg class="mm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><div><div class="mm-auth-lockup-word">Money Mind</div><div class="eyebrow">One more step</div></div></div>
       <h2 class="mm-auth-title">Verify your email</h2>
       <p class="mm-auth-sub">We sent a verification link to <b>${u.email}</b>. Click it, then come back here. Check spam too.</p>
       <div id="mm-m" class="text-xs font-bold text-rose-600"></div>
       <button id="mm-v" class="mm-auth-btn">I verified - continue</button>
       <button id="mm-vr" class="mm-auth-btn-ghost">Resend verification email</button>
       <button id="mm-vo" class="mm-auth-link">Log out</button>
-    </div>`);
+    </div></div>`);
     const msg = (t, ok) => { $('mm-m').className = 'text-xs font-bold ' + (ok ? 'text-pine-600' : 'text-rose-600'); $('mm-m').textContent = t; };
     const send = () => u.sendEmailVerification()
       .then(() => msg('Verification email sent to ' + u.email, true))
@@ -337,7 +337,7 @@
       await u.reload();
       if (!u.emailVerified) { msg('Not verified yet - click the link in the email first.'); return; }
       await u.getIdToken(true); // refresh token so the database sees email_verified
-      view('<div class="mm-loading"><div>Loading your books</div><div class="mm-loading-bar"></div></div>');
+      view('<div class="mm-loading"><svg class="mm-mark mm-mark-pulse" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><div>Loading your books</div><div class="mm-loading-bar"></div></div>');
       try { await enter(u); } catch (e) { note = e.message || 'Access denied.'; await auth.signOut(); }
     };
   }
@@ -346,7 +346,7 @@
   auth.onAuthStateChanged(async u => {
     if (!u) { login(); return; }
     if (!u.emailVerified) { verifyView(u); return; }
-    view('<div class="mm-loading"><div>Loading your books</div><div class="mm-loading-bar"></div></div>');
+    view('<div class="mm-loading"><svg class="mm-mark mm-mark-pulse" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><div>Loading your books</div><div class="mm-loading-bar"></div></div>');
     try { await enter(u); } catch (e) { note = e.message || 'Access denied.'; await auth.signOut(); }
   });
 })();

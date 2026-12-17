@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Integrated Accounting Cycle & Executive Dashboard</title>
+    <title>Money Mind — Integrated Accounting Cycle & Executive Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
     <!-- Tailwind CSS -->
     <script src="../assets/tailwind.js"></script>
     <!-- Google Fonts: Inter -->
@@ -47,9 +48,7 @@
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-stone-200 transform transition-all">
             <div class="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
                 <div class="flex items-center gap-2.5">
-                    <div class="mm-logo-mark" style="width:40px;height:40px;font-size:17px">
-                        <i class="fa-solid fa-qrcode"></i>
-                    </div>
+                    <div class="mm-logo-mark" style="width:40px;height:40px"><svg class="mm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg></div>
                     <div>
                         <span class="text-[11px] font-extrabold uppercase tracking-wider text-pine-600 block">Money Mind</span>
                         <h3 class="text-base font-extrabold text-stone-800">Scan to View Dashboard</h3>
@@ -68,7 +67,7 @@
             <div class="flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-pine-200 mb-4">
                 <div id="qrcode-canvas-container" class="bg-white p-3.5 rounded-xl shadow-md border border-stone-100 flex items-center justify-center min-h-[316px] min-w-[316px]"></div>
                 <div class="mt-3 flex items-center gap-1.5 text-xs font-extrabold text-pine-800">
-                    <i class="fa-solid fa-brain text-pine-600"></i>
+                    <svg class="mm-mark mm-mark-sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg>
                     <span>Money Mind — Live Dashboard Access</span>
                 </div>
                 <div id="qr-countdown" class="mt-1.5 flex items-center gap-1.5 text-xs font-extrabold text-brass-600">
@@ -125,10 +124,10 @@
             <div class="flex flex-wrap items-center justify-between py-3.5 gap-4">
                 <!-- Brand & Editable Company Name / Subtitle -->
                 <div class="mm-brand-row">
-                    <div class="mm-logo-mark"><i class="fa-solid fa-scale-balanced"></i></div>
+                    <div class="mm-logo-mark"><svg class="mm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg></div>
                     <div>
                         <div class="mm-wordmark">Money Mind</div>
-                        <div class="mm-wordmark-sub">Ledger &amp; Statements</div>
+                        <div class="mm-wordmark-sub">Ledger · Est. 2026</div>
                     </div>
                 </div>
                 <div style="margin-top:20px;padding-top:18px;border-top:1px solid rgba(247,244,238,.10)">
@@ -209,36 +208,36 @@
     <!-- Navigation Bar (7 Tabs) -->
     <nav class="no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mm-nav-label">Books</div>
+            <div class="mm-nav-label">Books — Folio</div>
             <div id="nav-tabs">
                 <div id="mm-nav-indicator"></div>
                 <button data-tab="dashboard" class="tab-btn active">
-                    <i class="fa-solid fa-chart-pie"></i>
+                    <span class="mm-nav-no">01</span><i class="fa-solid fa-chart-pie"></i>
                     <span>Dashboard</span>
                 </button>
                 <button data-tab="journal" class="tab-btn">
-                    <i class="fa-solid fa-book-open"></i>
+                    <span class="mm-nav-no">02</span><i class="fa-solid fa-book-open"></i>
                     <span>General Journal</span>
                     <span id="nav-journal-count" class="bg-stone-200 text-stone-700 text-xs px-2 py-0.5 rounded-full">0</span>
                 </button>
                 <button data-tab="ledger" class="tab-btn">
-                    <i class="fa-solid fa-folder-tree"></i>
+                    <span class="mm-nav-no">03</span><i class="fa-solid fa-folder-tree"></i>
                     <span>General Ledger</span>
                 </button>
                 <button data-tab="trial" class="tab-btn">
-                    <i class="fa-solid fa-scale-unbalanced-flip"></i>
+                    <span class="mm-nav-no">04</span><i class="fa-solid fa-scale-unbalanced-flip"></i>
                     <span>Trial Balance</span>
                 </button>
                 <button data-tab="income" class="tab-btn">
-                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span class="mm-nav-no">05</span><i class="fa-solid fa-file-invoice-dollar"></i>
                     <span>Income Statement</span>
                 </button>
                 <button data-tab="balance" class="tab-btn">
-                    <i class="fa-solid fa-building-columns"></i>
+                    <span class="mm-nav-no">06</span><i class="fa-solid fa-building-columns"></i>
                     <span>Balance Sheet</span>
                 </button>
                 <button data-tab="accounts" class="tab-btn">
-                    <i class="fa-solid fa-sitemap"></i>
+                    <span class="mm-nav-no">07</span><i class="fa-solid fa-sitemap"></i>
                     <span>Chart of Accounts</span>
                 </button>
             </div>
@@ -250,6 +249,7 @@
     <div class="mm-topbar no-print">
         <div class="mm-topbar-inner">
             <div>
+                <div class="mm-view-folio" id="mm-view-folio">Folio 01</div>
                 <div class="mm-view-title" id="mm-view-title">Dashboard</div>
                 <div class="mm-view-sub" id="mm-view-sub">Executive summary &amp; financial performance</div>
             </div>
@@ -265,9 +265,9 @@
         <!-- ===================================================================== -->
         <section id="view-dashboard" class="tab-view space-y-6">
             <!-- Hero -->
-            <div class="mm-hero">
+            <div class="mm-hero mm-ruled-dark">
                 <div class="flex items-center gap-2.5 flex-wrap">
-                    <span class="eyebrow">Money Mind · Executive Dashboard</span>
+                    <span class="eyebrow">Folio 01 · Executive Dashboard</span>
                     <span class="company-name-ref text-xs font-bold" style="color:#9DB8A9">Horizon Trading & Supplies Co.</span>
                 </div>
                 <h2 class="mt-3">Your books, balanced<br>and beautifully clear.</h2>
@@ -292,8 +292,7 @@
                 <div class="mm-panel-head">
                     <div>
                         <h3 class="text-base font-extrabold text-pine-800 flex items-center gap-2">
-                            <i class="fa-solid fa-gauge-high text-pine-600"></i>
-                            <span>Key Financial Ratios & Health Indicators</span>
+                            <span class="mm-folio-no">§</span><span>Key Financial Ratios &amp; Health Indicators</span>
                         </h3>
                         <p class="text-xs text-stone-500">Automated liquidity, solvency (leverage), and profitability ratios computed from live ledger balances</p>
                     </div>
@@ -634,7 +633,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Left Side: Assets -->
                 <div class="mm-doc flex flex-col">
-                    <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(150deg,#0D3B2C,#06231B);color:#F7F4EE">
+                    <div class="px-6 py-5 flex items-center justify-between" style="background:#0A2E23;color:#F7F4EE">
                         <h3 class="text-lg font-extrabold flex items-center gap-2">
                             <i class="fa-solid fa-vault text-pine-300"></i>
                             <span>Assets</span>
@@ -656,7 +655,7 @@
 
                 <!-- Right Side: Liabilities & Equity -->
                 <div class="mm-doc flex flex-col">
-                    <div class="px-6 py-5 flex items-center justify-between" style="background:linear-gradient(150deg,#14503B,#0A2E23);color:#F7F4EE">
+                    <div class="px-6 py-5 flex items-center justify-between" style="background:#0E3D2E;color:#F7F4EE">
                         <h3 class="text-lg font-extrabold flex items-center gap-2">
                             <i class="fa-solid fa-landmark text-pine-300"></i>
                             <span>Liabilities & Shareholders' Equity</span>
@@ -764,7 +763,7 @@
     <!-- Footer -->
     <footer class="no-print" style="padding:20px 28px">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500" style="max-width:1240px;margin:0 auto">
-            <div><span class="font-extrabold text-pine-700">Money Mind</span> · <span class="company-name-ref font-bold text-pine-800">Horizon Trading & Supplies Co.</span> — Interactive Accounting System</div>
+            <div class="flex items-center gap-2"><svg class="mm-mark mm-mark-sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><span class="mm-footer-word">Money Mind</span> · <span class="company-name-ref font-bold text-pine-800">Horizon Trading & Supplies Co.</span> — Interactive Accounting System</div>
             <div class="flex items-center gap-3">
                 <button type="button" onclick="toggleQrModal(true)" class="text-pine-700 hover:text-pine-900 font-bold inline-flex items-center gap-1 underline">
                     <i class="fa-solid fa-qrcode"></i> Customer Dashboard QR
