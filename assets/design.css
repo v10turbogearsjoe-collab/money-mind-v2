@@ -1050,3 +1050,25 @@ body:has(.mm-legal-brand){
 body:has(.mm-legal-brand) .mm-legal-brand{background:rgba(255,255,255,.4)}
 body:has(.mm-legal-brand) h2{border-top:1px solid rgba(20,32,28,.14)}
 @media print{body:has(.mm-legal-brand){background:#fff;border:0;box-shadow:none;margin:0}}
+
+/* ---- Break-test hardening (2026-12-17) ---- */
+/* Long pastes / emoji / Arabic names: wrap or clamp, never explode layout.
+   unicode-bidi:plaintext lets Arabic (RTL) user text render in its own
+   direction inside the LTR shell; money stays LTR tabular. */
+.mm-entry-desc,.mm-acc-name,#header-company-name,.company-name-ref,.mm-line-acc,.mm-tl-desc{
+  overflow-wrap:anywhere;unicode-bidi:plaintext;min-width:0}
+.mm-entry-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mm-acc-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#header-company-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mm-line-acc .note{overflow-wrap:anywhere;unicode-bidi:plaintext}
+.mm-kpi-value,.mm-entry-total,.mm-line-amt,.mm-acc-bal{direction:ltr;unicode-bidi:isolate}
+/* Huge system text: critical buttons wrap instead of clipping */
+button{white-space:normal}
+.mm-auth-btn,.mm-auth-btn-ghost{min-height:48px;height:auto}
+#submit-entry-btn{min-height:48px;height:auto}
+/* Narrow / fold screens */
+@media(max-width:380px){
+  .mm-kpi-value{font-size:24px}
+  .mm-hero h2{font-size:24px}
+  .mm-entry-total{font-size:15px}
+}

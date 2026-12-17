@@ -66,7 +66,7 @@
       <p class="mm-auth-sub">${co ? 'Staff login only. New staff need the admin invite code.' : 'Sign in to your private books.'}</p>
       <input id="mm-e" type="email" required autocomplete="email" placeholder="Email" class="${inp}">
       <input id="mm-p" type="password" required minlength="6" autocomplete="current-password" placeholder="Password (min 6 characters)" class="${inp}">
-      ${co ? `<input id="mm-c" placeholder="Invite code (new staff only)" class="${inp}">` : ''}
+      ${co ? `<input id="mm-c" maxlength="32" placeholder="Invite code (new staff only)" class="${inp}">` : ''}
       <label class="flex items-start gap-2 text-xs" style="color:#55655C;line-height:1.5"><input type="checkbox" id="mm-age" class="mt-0.5"><span>I confirm I am 18 or older and agree to the <a href="${ED === 'company' ? '../' : ''}terms.html" target="_blank" class="mm-auth-link">Terms</a> and <a href="${ED === 'company' ? '../' : ''}privacy.html" target="_blank" class="mm-auth-link">Privacy Policy</a> (required to create an account)</span></label>
       <div id="mm-m" class="text-xs font-bold text-rose-600"></div>
       <button class="mm-auth-btn">Sign in</button>
@@ -83,10 +83,15 @@
         'auth/weak-password': 'Password must be at least 6 characters.', 'auth/too-many-requests': 'Too many attempts - try again later.'
       })[e.code] || e.message;
     };
-    $('mm-f').onsubmit = ev => { ev.preventDefault(); auth.signInWithEmailAndPassword(...creds()).catch(fail); };
+    let busy = false;
+    const setBusy = v => { busy = v; document.querySelectorAll('#mm-f button').forEach(b => { b.disabled = v; }); };
+    const run = p => { if (busy) return; setBusy(true); p.catch(fail).finally(() => setBusy(false)); };
+    $('mm-f').onsubmit = ev => { ev.preventDefault(); if (!$('mm-e').value.trim()) { $('mm-m').textContent = 'Enter your email.'; return; } run(auth.signInWithEmailAndPassword(...creds())); };
     $('mm-s').onclick = () => {
+      if (busy) return;
       if (!$('mm-age').checked) { $('mm-m').className = 'text-xs font-bold text-rose-600'; $('mm-m').textContent = 'Please confirm you are 18 or older and agree to the Terms and Privacy Policy.'; return; }
-      if ($('mm-f').reportValidity()) auth.createUserWithEmailAndPassword(...creds()).catch(fail);
+      if (!$('mm-p').value.trim()) { $('mm-m').className = 'text-xs font-bold text-rose-600'; $('mm-m').textContent = 'Password cannot be only spaces.'; return; }
+      if ($('mm-f').reportValidity()) run(auth.createUserWithEmailAndPassword(...creds()));
     };
     $('mm-r').onclick = () => {
       const e = $('mm-e').value.trim();
@@ -239,6 +244,7 @@
     }
   }
 
+  window.addEventListener('online', () => { if (ref && !isDash) window.pushToCloud(); });
   window.pushToCloud = function () {
     if (!ref || isDash) return;
     clearTimeout(pushTimer);
@@ -275,16 +281,18 @@
       Object.keys(orig).forEach(k => { const v = localStorage.getItem(orig[k]); if (v !== null) localStorage.setItem(STORAGE_KEYS[k], v); });
     }
     loadSystemData();
-    if (snap) adopt(snap);
+    const localSaveAt = Number(localStorage.getItem('mm_last_save')) || 0;
+    const localNewer = !!(snap && localSaveAt > (snap.updatedAt || 0) + 1000);
+    if (snap && !localNewer) adopt(snap);
     else if (!localStorage.getItem(STORAGE_KEYS.ENTRIES)) entries = []; // fresh account: standard chart of accounts, no demo entries
     applyCompanyInfoToUI();
     updateBusinessTemplateButtons();
-    $('entry-date').valueAsDate = new Date();
+    $('entry-date').value = (typeof localToday === 'function') ? localToday() : new Date().toISOString().slice(0, 10);
     initJournalFormLines();
     refreshAllViews();
     $('qr-url-input').value = getDefaultDashboardUrl();
     applyReadOnlyDashboardMode();
-    if (!snap) saveSystemData();
+    if (!snap || localNewer) saveSystemData(); // push local edits that never reached the cloud (refresh/airplane mid-save)
 
     let first = true; // live updates from the same account on another device, or from colleagues
     ref.on('value', s => {
@@ -320,12 +328,13 @@
     <div class="mm-auth-card space-y-3">
       <div class="mm-auth-lockup"><svg class="mm-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#0E5B45"/><path d="M22 74 V30 L50 56 L78 30 V74" fill="none" stroke="#F7F4EE" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="50" cy="24" r="6" fill="#B98A2F"/></svg><div><div class="mm-auth-lockup-word">Money Mind</div><div class="eyebrow">One more step</div></div></div>
       <h2 class="mm-auth-title">Verify your email</h2>
-      <p class="mm-auth-sub">We sent a verification link to <b>${u.email}</b>. Click it, then come back here. Check spam too.</p>
+      <p class="mm-auth-sub">We sent a verification link to <b id="mm-ve"></b>. Click it, then come back here. Check spam too.</p>
       <div id="mm-m" class="text-xs font-bold text-rose-600"></div>
       <button id="mm-v" class="mm-auth-btn">I verified - continue</button>
       <button id="mm-vr" class="mm-auth-btn-ghost">Resend verification email</button>
       <button id="mm-vo" class="mm-auth-link">Log out</button>
     </div></div>`);
+    $('mm-ve').textContent = u.email;
     const msg = (t, ok) => { $('mm-m').className = 'text-xs font-bold ' + (ok ? 'text-pine-600' : 'text-rose-600'); $('mm-m').textContent = t; };
     const send = () => u.sendEmailVerification()
       .then(() => msg('Verification email sent to ' + u.email, true))

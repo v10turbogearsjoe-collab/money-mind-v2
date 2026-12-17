@@ -226,6 +226,7 @@ function saveSystemData() {
         localStorage.setItem('mm_last_save', String(Date.now()));
     } catch (e) {
         console.error('Error saving to localStorage:', e);
+        showToast('Could not save on this device (storage full or blocked). Your latest change may not survive a refresh.', 'error');
     }
     pushToCloud();
 }
@@ -332,8 +333,8 @@ function toggleCompanyEdit(isEditing) {
 
 function saveCompanyInfo(e) {
     e.preventDefault();
-    const newName = document.getElementById('input-company-name').value.trim();
-    const newTagline = document.getElementById('input-company-tagline').value.trim();
+    const newName = document.getElementById('input-company-name').value.trim().slice(0, 80);
+    const newTagline = document.getElementById('input-company-tagline').value.trim().slice(0, 160);
 
     if (!newName) {
         showToast('Please enter a company name.', 'error');
@@ -828,7 +829,7 @@ function cancelEditAccount() {
 document.getElementById('add-account-form').addEventListener('submit', function(e) {
     e.preventDefault();
     const originalCode = document.getElementById('editing-original-code').value;
-    const name = document.getElementById('acc-name').value.trim();
+    const name = document.getElementById('acc-name').value.trim().slice(0, 80);
     const fullType = document.getElementById('acc-full-type').value;
     const [category, subCategory] = fullType.split('|');
     const normalBalance = document.getElementById('acc-nature').value;
@@ -1468,7 +1469,7 @@ function addJournalLineRow() {
             <input type="number" step="0.01" min="0" placeholder="0.00" oninput="onLineAmountInput(this, 'credit')" class="line-credit w-full px-3 py-2 rounded-lg border border-stone-300 text-xs font-bold text-pine-700 tabular-nums focus:border-pine-600 outline-none">
         </td>
         <td class="py-2.5 px-3">
-            <input type="text" placeholder="Line memo..." class="line-note w-full px-3 py-2 rounded-lg border border-stone-200 text-xs focus:border-pine-700 outline-none">
+            <input type="text" maxlength="120" placeholder="Line memo..." class="line-note w-full px-3 py-2 rounded-lg border border-stone-200 text-xs focus:border-pine-700 outline-none">
         </td>
         <td class="py-2.5 px-3 text-center">
             <button type="button" onclick="removeJournalLineRow(this)" class="text-stone-400 hover:text-rose-600 transition p-1" title="Remove Line">
@@ -1559,12 +1560,16 @@ function updateJournalFormTotals() {
     }
 }
 
+let journalSubmitting = false;
 document.getElementById('journal-form').addEventListener('submit', function(e) {
     e.preventDefault();
+    if (journalSubmitting) return; // double-tap guard: one voucher per submit
+    journalSubmitting = true;
+    const releaseSubmit = () => { journalSubmitting = false; };
 
     const id = document.getElementById('entry-number').value;
     const date = document.getElementById('entry-date').value;
-    const rawDesc = document.getElementById('entry-desc').value.trim();
+    const rawDesc = document.getElementById('entry-desc').value.trim().slice(0, 200);
     const description = rawDesc || `Journal Entry ${id}`;
 
     const lines = [];
@@ -1576,7 +1581,7 @@ document.getElementById('journal-form').addEventListener('submit', function(e) {
         const accountCode = row.querySelector('.line-account').value;
         const debit = parseFloat(row.querySelector('.line-debit').value) || 0;
         const credit = parseFloat(row.querySelector('.line-credit').value) || 0;
-        const note = row.querySelector('.line-note').value.trim();
+        const note = row.querySelector('.line-note').value.trim().slice(0, 120);
 
         if ((debit > 0 || credit > 0) && !accountCode) {
             missingAccount = true;
@@ -1590,11 +1595,18 @@ document.getElementById('journal-form').addEventListener('submit', function(e) {
 
     if (missingAccount) {
         showToast('Please select an account for every line with an amount.', 'error');
+        releaseSubmit();
         return;
     }
 
+    if (!date) {
+        showToast('Please pick the entry date.', 'error');
+        releaseSubmit();
+        return;
+    }
     if (lines.length < 2 || Math.abs(totalDebit - totalCredit) >= 0.01 || totalDebit === 0) {
         showToast('Journal entry is incomplete or out of balance!', 'error');
+        releaseSubmit();
         return;
     }
 
@@ -1605,6 +1617,7 @@ document.getElementById('journal-form').addEventListener('submit', function(e) {
     initJournalFormLines();
     refreshAllViews();
     showToast(`Journal entry (${id}) posted successfully!`, 'success');
+    releaseSubmit();
 });
 
 function renderJournalTable(state = computeAccountingState()) {
@@ -2320,10 +2333,14 @@ function downloadQrCodeImage() {
 // ---------------------------------------------------------------------
 // INITIALIZE APP ON WINDOW LOAD
 // ---------------------------------------------------------------------
+function localToday() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 window.onload = function() {
     loadSystemData();
     pullFromCloud();
-    document.getElementById('entry-date').valueAsDate = new Date();
+    document.getElementById('entry-date').value = localToday();
     initJournalFormLines();
     refreshAllViews();
     document.getElementById('qr-url-input').value = getDefaultDashboardUrl();

@@ -82,3 +82,37 @@ Before every deploy, verify:
 1. **Every library is real.** No package-manager installs in this project; libraries are self-hosted copies of well-known projects (Chart.js, Tailwind, QRCode, Firebase SDK). Never add a library an AI suggested without confirming it exists and is reputable — hallucinated package names get registered by attackers ("slopsquatting").
 2. **Data isolation stays locked.** Firebase Realtime Database rules are the row-level security: verified users only, private books per account, invite-only company workspace, expiring read-only QR shares. Never open rules to silence an error. The only key in the frontend is the public Firebase project ID, HTTP-referrer restricted; no secret keys in client code.
 3. **Least privilege for agents.** AI/agent access is scoped to this project only, pushes require owner approval, and console changes happen only with the owner signed in. Review AI-generated auth, permissions, and money-handling code before it ships.
+
+## Break-test audit (2026-12-17)
+
+Audited against a "20 ways to break your vibe-coded app" checklist.
+Pass = already handled; Fixed = gap found and closed in this pass;
+N/A = does not apply; Gap = needs an owner decision.
+
+| # | Test | Result |
+|---|---|---|
+| 1 | Back/refresh mid-save | **Fixed.** Local edits save instantly; cloud push is debounced 400ms, so a refresh in that window used to let the stale cloud copy overwrite newer local books on next load. Now local-newer-than-cloud is detected (`mm_last_save` vs cloud `updatedAt`) and re-pushed instead of adopted over. Journal submit is synchronous + guarded, so no half/duplicate vouchers. |
+| 2 | Double-tap sign-up/save | **Fixed.** Auth buttons disable while a sign-in/create request is in flight; journal submit has a re-entry guard; QR regeneration already had a build-token guard (newer QR supersedes). |
+| 3 | Blank email | Pass. Required field + explicit check with message; forgot-password asks for email first. |
+| 4 | Spaces-only password/name | **Fixed.** Spaces-only password rejected at account creation (real passphrases with spaces still allowed); company/account names are trimmed and blank-rejected; blank description falls back to "Journal Entry <id>". |
+| 5 | Emoji in names/descriptions | Pass. Escaped on render, `overflow-wrap:anywhere`, 2-line clamp in cards — renders without breaking layout. |
+| 6 | Apple hide-email | N/A. Email/password auth only; no Apple/Google sign-in. A relay address would work as a normal email if added later. |
+| 7 | Quit halfway onboarding | Pass. Verify-email screen is recoverable: resend, "I verified — continue", and log out all present; unverified users land back on it, never in a dead end. |
+| 8 | Deny permissions | N/A. App requests no device permissions (no camera/mic/location/notifications). Clipboard copy has a fallback. |
+| 9 | 5000-word paste | **Fixed.** Length caps in UI + on save: company name 80, tagline 160, account name 80, entry description 200, line memo 120, invite code 32. Display clamps/wraps safely. |
+| 10 | Airplane mode mid-save | **Fixed.** Offline banner exists; local save always happens first; cloud write failure surfaces an error toast; on reconnect the app now re-pushes automatically. Local-storage failure (full/blocked) now toasts instead of failing silently. |
+| 11 | Slow data | Pass. Skeleton shimmer + pulsing logo while books load; auth loading bar; designed empty states. |
+| 12 | Rotate / narrow screens | Pass. Responsive shell, glass dock on mobile, breakpoints at 1100/1023/760/420/380px. |
+| 13 | Huge text size | **Fixed.** Critical buttons use min-height and wrap instead of clipping; layout is fluid. (px-based type scale, so OS text scaling applies via browser zoom; no fixed-height action bars.) |
+| 14 | Arabic / RTL | Partial. Arabic names/descriptions render correctly in their own direction (`unicode-bidi:plaintext`), money stays LTR tabular. Full RTL layout flip is a known limit — the shell is LTR; flipping needs a dedicated pass to avoid breaking dock/bento/statement alignment. |
+| 15 | Dark mode | Pass by design. The app is a dark-backdrop glass theme in both system modes; `prefers-color-scheme` is not consulted (one authored theme, print falls back to solid paper). |
+| 16 | Timezone change | **Fixed.** Entry dates are `YYYY-MM-DD` strings parsed as local dates in reports (no month-boundary shifting). Default entry date now uses local today instead of UTC `valueAsDate`, which showed yesterday near midnight east of UTC. |
+| 17 | Fold / 360px | Pass. Dock scrolls if needed; KPI/hero type steps down ≤380px; verified by CSS breakpoints (no device test). |
+| 18 | Two devices | Pass, documented behaviour: live listener adopts remote changes, own-write echo ignored via device id, last-write-wins on simultaneous edits (no merge). Company edition: colleagues see updates live with a toast. |
+| 19 | Delete account + re-signup | **Gap — owner decision.** No in-app account deletion exists. Deleting needs care: company admin/data ownership, books export, and Firebase Auth deletion (requires recent login). Not built without an explicit decision on what happens to company data. |
+| 20 | Banned + re-signup | N/A. No ban system; access control is invite code (rotatable) + database rules. A removed member could rejoin only with a current invite code. |
+
+Also fixed in this pass: verify-email screen now inserts the email via
+`textContent` instead of `innerHTML` (defence in depth; Firebase already
+validates addresses). Accounting logic unchanged — no test proved an
+accounting bug; fixes are validation, sync-safety, and presentation only.
