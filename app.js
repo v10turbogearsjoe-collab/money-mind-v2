@@ -223,7 +223,11 @@ function saveSystemData() {
         localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(accounts));
         localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(entries));
         localStorage.setItem(STORAGE_KEYS.BOOKS, JSON.stringify(booksByType));
-        localStorage.setItem('mm_last_save', String(Date.now()));
+        // Per-user last-save stamp: mm-cloud.js suffixes STORAGE_KEYS with
+        // '@uid' on enter, so derive the same suffix here ('mm_last_save@uid').
+        const mmSuf = STORAGE_KEYS.ENTRIES.includes('@')
+            ? '@' + STORAGE_KEYS.ENTRIES.split('@').slice(1).join('@') : '';
+        localStorage.setItem('mm_last_save' + mmSuf, String(Date.now()));
     } catch (e) {
         console.error('Error saving to localStorage:', e);
         showToast('Could not save on this device (storage full or blocked). Your latest change may not survive a refresh.', 'error');

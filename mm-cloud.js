@@ -20,6 +20,12 @@
   const me = Math.random().toString(36).slice(2);
   const newCode = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
   let ref = null, pushTimer = null, note = '';
+  // Original (unsuffixed) local-cache keys, captured before enter() adds '@uid'.
+  // enter() must always derive suffixed keys from these, never append twice:
+  // a second enter() used to double-suffix, load defaults, and (with a recent
+  // mm_last_save) push those defaults over the real cloud books.
+  const BASE_STORAGE_KEYS = (typeof STORAGE_KEYS !== 'undefined') ? { ...STORAGE_KEYS } : {};
+  let enteredUid = null; // enter() runs once per uid per page load
 
   window.onload = null; // the old start-up ran before login; start-up now happens after login
   // Public dashboard link (no login): random token + the QR's 30-minute window, mirrored to shared/<token>.
@@ -100,7 +106,13 @@
     };
   }
 
-  const wipe = () => { try { Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+  const wipe = () => { try {
+    Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+    const suf = STORAGE_KEYS.ENTRIES && STORAGE_KEYS.ENTRIES.includes('@')
+      ? '@' + STORAGE_KEYS.ENTRIES.split('@').slice(1).join('@') : '';
+    localStorage.removeItem('mm_last_save' + suf);
+    localStorage.removeItem('mm_last_save'); // legacy global stamp
+  } catch (e) {} };
 
   function bar(u, role) {
     const b = document.createElement('div');
@@ -256,7 +268,18 @@
     }, 400);
   };
 
+  // Idempotent entry: the verify-email handler and onAuthStateChanged can both
+  // call enter() for the same user; the second call must be a no-op. A different
+  // uid without a reload (sign-out normally reloads) reloads for a clean state.
   async function enter(u) {
+    if (enteredUid === u.uid) return;
+    if (enteredUid) { location.reload(); return; }
+    enteredUid = u.uid;
+    try { await enterOnce(u); }
+    catch (e) { enteredUid = null; throw e; } // allow retry after a failed join
+  }
+
+  async function enterOnce(u) {
     const role = ED === 'company' ? await join(u) : '';
     sessionStorage.removeItem('mm_code');
     ref = db.ref(ED === 'company' ? 'company/data' : 'users/' + u.uid + '/data');
@@ -274,15 +297,38 @@
     }
 
     // Local cache is separated per user so nobody sees another user's books on a shared computer.
-    const orig = { ...STORAGE_KEYS };
-    Object.keys(STORAGE_KEYS).forEach(k => { STORAGE_KEYS[k] += '@' + u.uid; });
+    const orig = { ...BASE_STORAGE_KEYS };
+    Object.keys(STORAGE_KEYS).forEach(k => { STORAGE_KEYS[k] = BASE_STORAGE_KEYS[k] + '@' + u.uid; });
     const snap = (await ref.once('value')).val();
     if (!snap && ED === 'multi' && localStorage.getItem(orig.ENTRIES) && confirm('Import the books already saved in this browser into your new account?')) {
       Object.keys(orig).forEach(k => { const v = localStorage.getItem(orig[k]); if (v !== null) localStorage.setItem(STORAGE_KEYS[k], v); });
     }
     loadSystemData();
-    const localSaveAt = Number(localStorage.getItem('mm_last_save')) || 0;
-    const localNewer = !!(snap && localSaveAt > (snap.updatedAt || 0) + 1000);
+    // Last-save stamp is per user (app.js saveSystemData writes the same key).
+    // Migrate the old global stamp once, then remove it so another user on this
+    // browser cannot inherit it.
+    const lastSaveKey = 'mm_last_save@' + u.uid;
+    let localSaveAt = Number(localStorage.getItem(lastSaveKey)) || 0;
+    if (!localSaveAt) {
+      localSaveAt = Number(localStorage.getItem('mm_last_save')) || 0;
+      if (localSaveAt) {
+        try { localStorage.setItem(lastSaveKey, String(localSaveAt)); localStorage.removeItem('mm_last_save'); } catch (e) {}
+      }
+    }
+    let localNewer = !!(snap && localSaveAt > (snap.updatedAt || 0) + 1000);
+    // Safety net (initial load only): never let empty/default local books
+    // overwrite a cloud snapshot that has real entries, however new the local
+    // stamp claims to be. User actions after load (incl. deleting every entry)
+    // still save normally via saveSystemData/pushToCloud.
+    if (snap && localNewer && arr(snap.entries).length) {
+      const rawLocal = localStorage.getItem(STORAGE_KEYS.ENTRIES);
+      let localCount = null;
+      try { const parsed = rawLocal ? JSON.parse(rawLocal) : null; localCount = Array.isArray(parsed) ? parsed.length : null; } catch (e) {}
+      const isDefaultDemo = typeof DEFAULT_ENTRIES !== 'undefined' && Array.isArray(entries)
+        && entries.length === DEFAULT_ENTRIES.length
+        && entries.every((en, i) => en.id === DEFAULT_ENTRIES[i].id && en.description === DEFAULT_ENTRIES[i].description);
+      if (!rawLocal || localCount === 0 || isDefaultDemo) localNewer = false;
+    }
     if (snap && !localNewer) adopt(snap);
     else if (!localStorage.getItem(STORAGE_KEYS.ENTRIES)) entries = []; // fresh account: standard chart of accounts, no demo entries
     applyCompanyInfoToUI();
